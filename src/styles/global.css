@@ -26,14 +26,14 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  /* engineering pad: 8px minor grid, 40px major grid */
+  /* engineering pad: 12px minor grid, 60px major grid */
   background-color: var(--paper);
   background-image:
     linear-gradient(var(--grid-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
 }
 body > main { flex: 1; }
 

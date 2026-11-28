@@ -3,8 +3,8 @@
   --paper: #f2f4ee;
   --paper-2: #e8ece3;      /* cards, raised paper */
   --paper-3: #fbfcf9;      /* photo borders, light surfaces */
-  --grid: rgba(74, 112, 92, 0.09);
-  --grid-major: rgba(74, 112, 92, 0.15);
+  --grid: rgba(74, 112, 92, 0.06);
+  --grid-major: rgba(74, 112, 92, 0.1);
   --line: #cfd8cb;
   --ink: #1c2a29;          /* blue-black fountain-pen ink */
   --ink-2: #4f5e5b;        /* secondary text */
