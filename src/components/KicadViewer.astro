@@ -1,8 +1,10 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { KicadCfg } from '../lib/schema';
-import { rawGithubUrl, viewerState, type Manifest } from '../lib/kicad';
+import { layerLabel, PRESETS, presetLayers, rawGithubUrl, viewerState, type Manifest } from '../lib/kicad';
 
 interface Props {
   slug: string;
@@ -12,162 +14,307 @@ interface Props {
 }
 const { slug, title, kicad, hidden = false } = Astro.props;
 
-const manifestPath = path.join(process.cwd(), 'public/kicad', slug, 'manifest.json');
-const manifest: Manifest | null = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
+const pub = (...p: string[]) => path.join(process.cwd(), 'public/kicad', slug, ...p);
+const manifest: Manifest | null = fs.existsSync(pub('manifest.json')) ? JSON.parse(fs.readFileSync(pub('manifest.json'), 'utf8')) : null;
 const state = viewerState(kicad, Boolean(manifest));
 const hasLive = state === 'live' || state === 'snapshot+live';
 const hasSnap = state === 'snapshot' || state === 'snapshot+live';
 
+// Schematic sheets, root first
 const rootName = kicad?.schematic?.split('/').pop()?.replace(/\.kicad_sch$/, '') ?? '';
-const views = manifest
-  ? [
-      ...manifest.sch.map((f, i) => {
-        const base = f.replace(/^sch\//, '').replace(/\.svg$/, '');
-        const sheet = base.startsWith(`${rootName}-`) ? base.slice(rootName.length + 1) : base;
-        return { id: `sch-${i}`, label: i === 0 ? 'Schematic' : `Sheet: ${sheet.replace(/_/g, ' ')}`, src: `/kicad/${slug}/${f}`, kind: 'sch' };
-      }),
-      ...(manifest.pcbFront ? [{ id: 'pcb-front', label: 'PCB front', src: `/kicad/${slug}/${manifest.pcbFront}`, kind: 'pcb' }] : []),
-      ...(manifest.pcbBack ? [{ id: 'pcb-back', label: 'PCB back', src: `/kicad/${slug}/${manifest.pcbBack}`, kind: 'pcb' }] : []),
-    ]
-  : [];
-const sources = kicad && hasLive
-  ? [kicad.schematic, ...kicad.sheets, kicad.pcb].filter((p): p is string => Boolean(p)).map((p) => rawGithubUrl(kicad.repo, kicad.ref, p))
-  : [];
+const sheets = (manifest?.sch ?? []).map((f, i) => {
+  const base = f.replace(/^sch\//, '').replace(/\.svg$/, '');
+  const name = i === 0 ? 'Main sheet' : (base.startsWith(`${rootName}-`) ? base.slice(rootName.length + 1) : base).replace(/_/g, ' ');
+  return { name, src: `/kicad/${slug}/${f}` };
+});
+
+// PCB layers (bottom → top) and the board's shape, so the stack holds its aspect ratio
+const layers = manifest?.pcb?.layers ?? [];
+let boardRatio = '4 / 3';
+if (layers[0]) {
+  const vb = /viewBox="([\d.\s-]+)"/.exec(fs.readFileSync(pub(layers[0].file), 'utf8'))?.[1]?.trim().split(/\s+/).map(Number);
+  if (vb?.length === 4 && vb[2] > 0 && vb[3] > 0) boardRatio = `${vb[2]} / ${vb[3]}`;
+}
+const names = layers.map((l) => l.name);
+const presetMap = Object.fromEntries(PRESETS.map((p) => [p.key, presetLayers(p.key, names)]));
+const initial = new Set(presetMap.top.length > 1 ? presetMap.top : names);
+
+// 3D renders made by the export script
+const renderFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/renders/*/*.png', { eager: true });
+const renders = (
+  await Promise.all(
+    (['top', 'angle'] as const).map(async (k) => {
+      const mod = renderFiles[`../assets/renders/${slug}/${k}.png`];
+      if (!mod || !hasSnap) return null;
+      const img = await getImage({ src: mod.default, width: 1400, format: 'webp' });
+      return { key: k, label: k === 'top' ? 'From above' : 'At an angle', src: img.src };
+    }),
+  )
+).filter((r): r is { key: 'top' | 'angle'; label: string; src: string } => r !== null);
+
+const views = [
+  ...(sheets.length || (hasLive && kicad?.schematic) ? [{ key: 'sch', label: 'Schematic' }] : []),
+  ...(layers.length || (hasLive && kicad?.pcb) ? [{ key: 'pcb', label: 'PCB layers' }] : []),
+  ...(renders.length ? [{ key: '3d', label: '3D' }] : []),
+];
+const raw = (p?: string) => (kicad && p ? [rawGithubUrl(kicad.repo, kicad.ref, p)] : []);
+const liveSources = hasLive && kicad
+  ? { sch: [...raw(kicad.schematic), ...kicad.sheets.flatMap((s) => raw(s))], pcb: raw(kicad.pcb) }
+  : { sch: [], pcb: [] };
 const uid = `kv-${slug}`;
 ---
 {state === 'nda' && (
-  <div class="kv kv--nda kv__card" hidden={hidden} data-board={slug}>
-    <span class="refdes">DNP</span>
-    <h3>Design files are private</h3>
-    <p>This work was done under NDA, so the schematics and layouts stay with the company. The write-up above covers what I can share.</p>
+  <div class="kv-card" hidden={hidden} data-board={slug}>
+    <p class="hand">under NDA, sorry!</p>
+    <h3>These design files stay with the company</h3>
+    <p>The work was done under NDA, so I can't show the schematics or layout. The write-up covers what I can share, and I'm happy to talk through it on a call.</p>
   </div>
 )}
 
 {state === 'unavailable' && (
-  <div class="kv kv--unavailable kv__card" hidden={hidden} data-board={slug}>
-    <span class="refdes">NC</span>
-    <h3>Board files aren't published yet</h3>
-    <p>Schematic and layout views for {title} will appear here soon.</p>
+  <div class="kv-card" hidden={hidden} data-board={slug}>
+    <p class="hand">still on the bench</p>
+    <h3>Board files aren't up yet</h3>
+    <p>The schematic and layout for {title} will show up here once I've published them.</p>
   </div>
 )}
 
-{(hasSnap || hasLive) && (
-  <div class="kv" data-kv data-board={slug} data-sources={JSON.stringify(sources)} hidden={hidden}>
+{views.length > 0 && (
+  <div class="kv" data-kv data-board={slug} data-live-sources={JSON.stringify(liveSources)} data-presets={JSON.stringify(presetMap)} hidden={hidden}>
     <div class="kv__bar">
-      {hasSnap && (
-        <div class="kv__tabs" role="tablist" aria-label={`${title} views`}>
-          {views.map((v, i) => (
-            <button type="button" role="tab" id={`${uid}-${v.id}-tab`} aria-controls={`${uid}-stage`} aria-selected={i === 0 ? 'true' : 'false'} data-view={v.id}>
-              {v.label}
-            </button>
-          ))}
-        </div>
-      )}
-      <div class="kv__tools">
-        {hasSnap && (
-          <>
-            <button type="button" class="kv__icon" data-zoom="in" aria-label="Zoom in">+</button>
-            <button type="button" class="kv__icon" data-zoom="out" aria-label="Zoom out">−</button>
-            <button type="button" class="kv__icon" data-zoom="reset" aria-label="Reset view">⟲</button>
-          </>
-        )}
-        {hasLive && hasSnap && <button type="button" class="kv__live-btn" data-live>Open interactive viewer</button>}
-        <button type="button" class="kv__live-btn" data-back hidden>Back to snapshot</button>
+      <div class="kv__views" role="tablist" aria-label={`${title}: what to look at`}>
+        {views.map((v, i) => (
+          <button type="button" class="chip" role="tab" id={`${uid}-${v.key}-tab`} aria-controls={`${uid}-${v.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-view={v.key}>
+            {v.label}
+          </button>
+        ))}
       </div>
+      {hasLive && hasSnap && (
+        <button type="button" class="kv__live-btn" data-live>
+          <span aria-hidden="true">⌖</span> Open in KiCanvas
+        </button>
+      )}
+      <button type="button" class="kv__live-btn" data-back hidden>Back to the quick view</button>
     </div>
 
-    {hasSnap && (
-      <div class="kv__stage" id={`${uid}-stage`} role="tabpanel" data-stage>
-        <div class="kv__content">
-          {views.map((v, i) => (
-            <img src={v.src} alt={`${title}: ${v.label}`} data-view={v.id} class:list={[`kv__img--${v.kind}`]} hidden={i !== 0} loading="lazy" decoding="async" draggable="false" />
-          ))}
-        </div>
-      </div>
-    )}
+    <div class="kv__body" data-body>
+      {views.map((v, i) => (
+        <section class="kv__panel" id={`${uid}-${v.key}`} role="tabpanel" aria-labelledby={`${uid}-${v.key}-tab`} data-panel={v.key} hidden={i !== 0}>
+          {v.key === 'sch' && sheets.length > 0 && (
+            <>
+              {sheets.length > 1 && (
+                <aside class="kv__side">
+                  <p class="kv__side-title">Sheets</p>
+                  <ul class="kv__list">
+                    {sheets.map((s, k) => (
+                      <li><button type="button" class="kv__item" aria-pressed={k === 0 ? 'true' : 'false'} data-sheet={k}>{s.name}</button></li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
+              <div class="kv__stage kv__stage--paper" data-stage>
+                <div class="kv__content">
+                  {sheets.map((s, k) => <img src={s.src} alt={`${title} schematic, ${s.name}`} data-sheet-img={k} hidden={k !== 0} loading="lazy" draggable="false" />)}
+                </div>
+                <div class="kv__zoom" aria-label="Zoom">
+                  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="reset" aria-label="Reset view">⟲</button>
+                </div>
+              </div>
+            </>
+          )}
 
-    {!hasSnap && (
-      <div class="kv__card kv__start" data-start>
-        <span class="refdes">J0</span>
-        <h3>Explore this board live</h3>
-        <p>Loads the schematic and PCB straight from GitHub in an interactive viewer.</p>
-        <button type="button" class="btn btn--primary" data-live>Open interactive viewer</button>
-      </div>
-    )}
+          {v.key === 'pcb' && layers.length > 0 && (
+            <>
+              <aside class="kv__side">
+                <p class="kv__side-title">Show</p>
+                <div class="kv__presets">
+                  {PRESETS.filter((p) => presetMap[p.key].length > 1).map((p, k) => (
+                    <button type="button" class="kv__preset" aria-pressed={k === 0 ? 'true' : 'false'} data-preset={p.key}>{p.label}</button>
+                  ))}
+                </div>
+                <p class="kv__side-title">Layers</p>
+                <ul class="kv__list">
+                  {[...layers].reverse().map((l) => (
+                    <li>
+                      <label class="kv__layer">
+                        <input type="checkbox" data-layer={l.name} checked={initial.has(l.name)} />
+                        <span class="kv__swatch" style={`--c:${l.color}`} aria-hidden="true"></span>
+                        {layerLabel(l.name)}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <label class="kv__layer kv__flip">
+                  <input type="checkbox" data-flip /> View from below
+                </label>
+              </aside>
+              <div class="kv__stage kv__stage--screen" data-stage>
+                <div class="kv__content">
+                  <div class="kv__board" style={`aspect-ratio:${boardRatio}`} data-board-stack>
+                    {layers.map((l, k) => (
+                      <img src={`/kicad/${slug}/${l.file}`} alt="" data-layer-img={l.name} data-kind={l.name.split('.').pop()} style={`z-index:${k + 1}`} hidden={!initial.has(l.name)} loading="lazy" draggable="false" />
+                    ))}
+                  </div>
+                  <span class="visually-hidden">{title} PCB layout</span>
+                </div>
+                <div class="kv__zoom" aria-label="Zoom">
+                  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="reset" aria-label="Reset view">⟲</button>
+                </div>
+              </div>
+            </>
+          )}
 
-    <div class="kv__live" data-live-host hidden></div>
-    <p class="kv__note" hidden></p>
-    {hasSnap && <p class="kv__hint">Drag to pan. Ctrl + scroll or the buttons to zoom.</p>}
+          {v.key === '3d' && (
+            <>
+              {renders.length > 1 && (
+                <aside class="kv__side">
+                  <p class="kv__side-title">Angle</p>
+                  <ul class="kv__list">
+                    {renders.map((r, k) => (
+                      <li><button type="button" class="kv__item" aria-pressed={k === 0 ? 'true' : 'false'} data-render={k}>{r.label}</button></li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
+              <div class="kv__stage kv__stage--screen" data-stage>
+                <div class="kv__content">
+                  {renders.map((r, k) => <img src={r.src} alt={`3D render of ${title}, ${r.label.toLowerCase()}`} data-render-img={k} hidden={k !== 0} loading="lazy" draggable="false" />)}
+                </div>
+                <div class="kv__zoom" aria-label="Zoom">
+                  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-zoom="reset" aria-label="Reset view">⟲</button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {(v.key === 'sch' ? sheets.length === 0 : v.key === 'pcb' ? layers.length === 0 : false) && (
+            <div class="kv-card kv__start" data-start>
+              <p class="hand">straight from GitHub</p>
+              <h3>Load the {v.key === 'sch' ? 'schematic' : 'board'} from GitHub</h3>
+              <p>This opens the KiCad file in an interactive viewer right here. It can take a few seconds.</p>
+              <button type="button" class="btn btn--copper" data-live>Load {v.key === 'sch' ? 'schematic' : 'board'}</button>
+            </div>
+          )}
+        </section>
+      ))}
+      <div class="kv__live" data-live-host hidden></div>
+    </div>
+    <p class="kv__note" role="status" hidden></p>
+    <p class="kv__hint">Drag to move around. Pinch, Ctrl + scroll or the buttons to zoom. Double-click to reset.</p>
   </div>
 )}
 
 <style>
-  .kv { --h: min(70vh, 600px); }
-  .kv[hidden] { display: none; }
-  .kv__bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: var(--s2); margin-bottom: 12px;
+  .kv-card {
+    padding: var(--s4);
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-3);
+    display: grid; gap: 8px; justify-items: start;
   }
-  .kv__tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-  .kv__tabs[hidden] { display: none; }
-  .kv__icon[hidden] { display: none; }
-  .kv__tools { margin-left: auto; }
-  .kv__tabs button, .kv__live-btn, .kv__icon {
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--muted);
-    font: 500 var(--t-sm)/1 var(--font-body);
-    padding: 8px 14px;
-    border-radius: var(--radius-pad);
-    cursor: pointer;
-    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  .kv-card h3 { font-size: var(--t-lg); }
+  .kv-card p:not(.hand) { color: var(--ink-2); max-width: 56ch; }
+  .kv-card .btn { margin-top: 8px; }
+
+  .kv__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .kv__views { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kv__live-btn {
+    border: 0; background: none; padding: 6px 0;
+    color: var(--copper); font: 600 var(--t-sm)/1 var(--font-body);
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
   }
-  .kv__tabs button:hover, .kv__live-btn:hover, .kv__icon:hover { color: var(--silk); border-color: var(--muted); }
-  .kv__tabs button[aria-selected='true'] { color: var(--mask); background: var(--copper); border-color: var(--copper); }
-  .kv__tools { display: flex; gap: 4px; align-items: center; }
-  .kv__icon { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; font-size: 1rem; }
-  .kv__live-btn { margin-left: 8px; color: var(--copper); border-color: color-mix(in srgb, var(--copper) 45%, transparent); }
+  .kv__live-btn:hover { color: var(--copper-deep); }
   .kv__live-btn[hidden] { display: none; }
 
-  .kv__stage, .kv__live {
-    height: var(--h);
-    border-radius: var(--radius-tile);
-    background: var(--surface);
-    outline: 1px solid var(--line);
-    outline-offset: -1px;
-    overflow: hidden;
+  .kv__panel { display: grid; grid-template-columns: 210px 1fr; gap: 12px; }
+  .kv__panel:not(:has(.kv__side)) { grid-template-columns: 1fr; }
+  .kv__panel:has(.kv__start) { grid-template-columns: 1fr; }
+  .kv__panel[hidden] { display: none; }
+
+  .kv__side {
+    padding: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-3);
+    font-size: var(--t-sm);
+    align-self: start;
   }
-  .kv__stage { position: relative; cursor: grab; touch-action: pan-y; user-select: none; }
+  .kv__side-title { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); margin-bottom: 6px; }
+  .kv__side-title:not(:first-child) { margin-top: 14px; }
+  .kv__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .kv__item {
+    width: 100%; text-align: left;
+    padding: 6px 8px; border: 0; border-radius: var(--radius-sm);
+    background: none; color: var(--ink-2); font: 500 var(--t-sm)/1.3 var(--font-body); cursor: pointer;
+  }
+  .kv__item:hover { background: var(--paper-2); color: var(--ink); }
+  .kv__item[aria-pressed='true'] { background: var(--copper-soft); color: var(--ink); font-weight: 600; }
+  .kv__presets { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kv__preset {
+    padding: 5px 10px; border-radius: var(--pill);
+    border: 1.5px solid var(--line); background: none;
+    color: var(--ink-2); font: 600 var(--t-xs)/1 var(--font-body); cursor: pointer;
+  }
+  .kv__preset:hover { border-color: var(--ink-2); }
+  .kv__preset[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .kv__layer { display: flex; align-items: center; gap: 8px; padding: 4px 2px; cursor: pointer; color: var(--ink-2); }
+  .kv__layer:hover { color: var(--ink); }
+  .kv__layer input { accent-color: var(--copper); margin: 0; }
+  .kv__swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); flex: none; }
+  .kv__flip { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+  .kv__stage {
+    position: relative;
+    height: clamp(340px, 62vh, 600px);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
   .kv__stage:active { cursor: grabbing; }
-  .kv__content { width: 100%; height: 100%; transform-origin: 0 0; }
-  .kv__content img { width: 100%; height: 100%; object-fit: contain; padding: var(--s3); }
-  .kv__content img[hidden] { display: none; }
-  /* KiCad exports schematics on white paper; invert to sit on the dark board */
-  .kv__img--sch { filter: invert(0.92) hue-rotate(180deg); }
+  .kv__stage--paper { background: var(--paper-3); border: 1.5px solid var(--line); }
+  .kv__stage--screen { background: var(--screen); border: 1.5px solid var(--screen); }
+  .kv__content { width: 100%; height: 100%; transform-origin: 0 0; display: grid; place-items: center; padding: 20px; }
+  .kv__content > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .kv__content > img[hidden] { display: none; }
+  .kv__board { position: relative; max-width: 100%; max-height: 100%; height: 100%; }
+  .kv__board img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .kv__board img[hidden] { display: none; }
+  .kv__board img[data-kind='Mask'] { opacity: 0.28; }
+  .kv__board img[data-kind='Cu'] { opacity: 0.9; }
+  .kv__board.is-flipped { transform: scaleX(-1); }
+
+  .kv__zoom {
+    position: absolute; right: 10px; bottom: 10px;
+    display: flex; gap: 2px; padding: 3px;
+    border-radius: var(--pill);
+    background: var(--paper-3); border: 1.5px solid var(--line);
+  }
+  .kv__zoom button {
+    width: 30px; height: 30px; border: 0; border-radius: 50%;
+    background: none; color: var(--ink); font: 600 16px/1 var(--font-body); cursor: pointer;
+  }
+  .kv__zoom button:hover { background: var(--paper-2); }
+
+  .kv__live { height: clamp(420px, 70vh, 680px); border-radius: var(--radius); overflow: hidden; border: 1.5px solid var(--line); background: var(--paper-3); }
   .kv__live[hidden] { display: none; }
   .kv__live :global(kicanvas-embed) { display: block; width: 100%; height: 100%; }
+  .kv__hint, .kv__note { margin-top: 10px; font-size: var(--t-xs); color: var(--ink-3); }
+  .kv__note { color: var(--copper-deep); font-weight: 600; }
+  .kv__note[hidden], .kv__hint[hidden] { display: none; }
 
-  .kv__hint, .kv__note { margin-top: 10px; font-size: var(--t-xs); color: var(--muted); }
-  .kv__note { color: var(--copper); }
-  .kv__note[hidden] { display: none; }
-
-  .kv__card {
-    display: grid; gap: 8px; justify-items: start; align-content: center;
-    min-height: 240px;
-    padding: var(--s6);
-    border: 1px dashed var(--line);
-    border-radius: var(--radius-tile);
-    background: var(--surface);
-  }
-  .kv__card h3 { font-size: var(--t-lg); }
-  .kv__card p { color: var(--muted); max-width: 52ch; }
-  .kv__card .btn { margin-top: var(--s1); }
-  .kv__card[hidden], .kv__start[hidden] { display: none; }
-
-  @media (max-width: 640px) {
-    .kv { --h: 60vh; }
-    .kv__live-btn { margin-left: 0; }
-    .kv__card { padding: var(--s4) var(--s3); }
+  @media (max-width: 760px) {
+    .kv__panel { grid-template-columns: 1fr; }
+    .kv__side { order: 2; }
+    .kv__list:has(.kv__layer) { grid-template-columns: 1fr 1fr; }
+    .kv__stage { height: min(68vh, 440px); }
   }
 </style>
 

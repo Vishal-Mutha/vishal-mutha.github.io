@@ -1,23 +1,26 @@
 ---
 import { person } from '../config';
-const year = new Date().getFullYear();
+import Trace from './Trace.astro';
+const updated = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 <footer class="footer">
+  <Trace seed={97} height={64} tracks={4} class="footer__trace" />
   <div class="wrap footer__inner">
-    <p class="refdes">Fab notes</p>
-    <ol>
-      <li>Designed, routed and built by {person.name}.</li>
-      <li>Matte black solder mask, copper accents. Static site built with Astro.</li>
-      <li>© {year}. Questions about a board? <a href={`mailto:${person.email}`}>Email me</a>.</li>
-    </ol>
+    <p class="hand footer__note">thanks for reading my notebook. say hi?</p>
+    <ul class="footer__links">
+      <li><a class="link" href={`mailto:${person.email}`}>{person.email}</a></li>
+      <li><a class="link" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a class="link" href={person.github} target="_blank" rel="noopener">GitHub</a></li>
+      <li><a class="link" href={person.resume}>Résumé</a></li>
+    </ul>
+    <p class="mono">last updated {updated}. designed, routed and soldered together by {person.name}.</p>
   </div>
 </footer>
 
 <style>
-  .footer { border-top: 1px solid var(--line); padding-block: var(--s6) var(--s8); margin-top: var(--s8); }
-  .footer__inner { display: grid; grid-template-columns: 140px 1fr; gap: var(--s3); }
-  ol { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: var(--t-sm); display: grid; gap: 4px; }
-  ol a { color: var(--silk); }
-  ol a:hover { color: var(--gold); }
-  @media (max-width: 640px) { .footer__inner { grid-template-columns: 1fr; gap: var(--s1); } }
+  .footer { margin-top: var(--s12); padding-bottom: var(--s6); }
+  .footer :global(.footer__trace) { margin-bottom: var(--s4); }
+  .footer__inner { display: grid; gap: var(--s2); }
+  .footer__note { font-size: 1.75rem; }
+  .footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
 </style>

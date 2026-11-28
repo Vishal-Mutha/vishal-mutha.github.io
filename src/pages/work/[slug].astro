@@ -2,23 +2,21 @@
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Background from '../../components/Background.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
 import KicadViewer from '../../components/KicadViewer.astro';
-import { getWork, type WorkEntry } from '../../lib/work';
-import { TYPE_LABEL } from '../../lib/belt';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import Trace from '../../components/Trace.astro';
+import { coverFor, getGallery, getWork, TYPE_LABEL, type WorkEntry } from '../../lib/work';
 
 export async function getStaticPaths() {
   const work = await getWork();
   return work.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, next: work[(i + 1) % work.length] },
+    props: { entry, next: work[(i + 1) % work.length], index: i },
   }));
 }
 
-interface Props { entry: WorkEntry; next: WorkEntry }
-const { entry, next } = Astro.props;
+interface Props { entry: WorkEntry; next: WorkEntry; index: number }
+const { entry, next, index } = Astro.props;
 const d = entry.data;
 const { Content } = await render(entry);
 
@@ -32,59 +30,62 @@ const STAGES = [
 const stages = STAGES.filter(([k]) => d.stages?.[k]).map(([k, name]) => ({ name, text: d.stages![k]! }));
 
 const fmt = (x: Date) => x.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const when = d.endDate ? `${fmt(d.date)} – ${fmt(d.endDate)}` : fmt(d.date);
-const gallery = d.media;
+const when = d.endDate ? `${fmt(d.date)} to ${fmt(d.endDate)}` : fmt(d.date);
+const cover = coverFor(entry);
+// the cover is shown up top, so the grid only needs the rest
+const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover') && !(cover.render && p.contain));
 ---
-<Base title={d.title} description={d.summary}>
-  <Background slot="background" />
-  <Header home={false} />
-  <main id="content" class="wrap page">
-    <a class="back" href="/#work">All work</a>
+<Base title={d.title} description={d.summary} current="work">
+  <article class="entry wrap">
+    <a class="back" href="/work/">All work</a>
 
-    <header class="page__head">
-      <p class="page__meta">
-        <span class="page__type">{TYPE_LABEL[d.type]}</span>
-        <span>{[d.role, d.org].filter(Boolean).join(', ')}</span>
-        <span class="page__when">{when}</span>
-      </p>
+    <header class="entry__head">
+      <p class="entry__date hand">{when}</p>
       <h1>{d.title}</h1>
-      <p class="page__summary">{d.summary}</p>
+      <p class="entry__summary">{d.summary}</p>
+      <p class="entry__meta">
+        <span class="entry__type">{TYPE_LABEL[d.type]}</span>
+        {(d.role || d.org) && <span>{[d.role, d.org].filter(Boolean).join(', ')}</span>}
+      </p>
       {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
     </header>
 
-    <figure class="page__cover">
-      <Image src={d.cover} alt={`${d.title}, cover image`} width={1100} />
+    <figure class:list={['entry__cover', { 'is-render': cover.render }]}>
+      <Image src={cover.src} alt={cover.render ? `3D render of ${d.title}` : `${d.title}, cover picture`} width={1200} loading="eager" />
+      {cover.render && <figcaption class="hand">rendered straight from the KiCad file</figcaption>}
     </figure>
 
     {stages.length > 0 && (
-      <ol class="stages">
-        {stages.map((s, i) => (
-          <li class="stage">
-            <span class="stage__tp refdes" aria-hidden="true">TP{i + 1}</span>
-            <h2 class="stage__name">{s.name}</h2>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
+      <section class="log" aria-labelledby="log-title">
+        <h2 id="log-title">How it went</h2>
+        <ol class="log__list">
+          {stages.map((s, i) => (
+            <li class="log__step">
+              <span class="log__via" aria-hidden="true"></span>
+              <p class="log__name">
+                <span class="refdes">TP{i + 1}</span>
+                <span class="hand">{s.name}</span>
+              </p>
+              <p class="log__text">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     )}
 
     <div class="prose"><Content /></div>
 
-    {gallery.length > 0 && (
-      <section class="gallery" aria-label="Photos and video">
-        {gallery.map((m) =>
-          m.kind === 'video' ? (
-            <video src={m.src} poster={m.poster} controls muted playsinline preload="metadata" aria-label={m.alt} />
-          ) : (
-            <img src={m.src} alt={m.alt} loading="lazy" decoding="async" />
-          ),
-        )}
+    {photos.length > 0 && (
+      <section class="photos" aria-labelledby="photos-title">
+        <h2 id="photos-title">Photos and clips</h2>
+        <PhotoGrid items={photos} />
       </section>
     )}
 
     {d.kicad && (
-      <section class="kicad-slot" aria-label="Schematic and PCB">
-        <h2 class="slot__title">Schematic and PCB</h2>
+      <section class="files" aria-labelledby="files-title">
+        <h2 id="files-title">Schematic and PCB</h2>
+        <p class="files__intro">Have a look around the actual design files. Switch layers on and off, flip the board, or open it in KiCanvas.</p>
         <KicadViewer slug={entry.id} title={d.title} kicad={d.kicad} />
       </section>
     )}
@@ -95,61 +96,73 @@ const gallery = d.media;
         {d.links?.docs && <a class="btn" href={d.links.docs} target="_blank" rel="noopener">Documentation</a>}
       </p>
     )}
+  </article>
 
-    <nav class="next" aria-label="More work">
-      <a href={`/work/${next.id}/`} rel="next">
-        <span class="next__label">Next</span>
-        <span class="next__title">{next.data.title}</span>
-      </a>
-    </nav>
-  </main>
-  <Footer />
+  <Trace seed={31 + index} height={56} tracks={2} />
+
+  <nav class="next wrap" aria-label="More work">
+    <a href={`/work/${next.id}/`} rel="next">
+      <span class="hand">next page in the notebook</span>
+      <span class="next__title">{next.data.title}</span>
+    </a>
+  </nav>
 </Base>
 
 <style>
-  .page { padding-top: var(--s6); }
-  .back { color: var(--muted); font-size: var(--t-sm); text-decoration: none; }
-  .back::before { content: '←  '; }
-  .back:hover { color: var(--gold); }
+  .entry { padding-top: var(--s6); }
+  .back { color: var(--ink-3); font-size: var(--t-sm); font-weight: 600; text-decoration: none; }
+  .back::before { content: '← '; }
+  .back:hover { color: var(--copper); }
 
-  .page__head { margin-top: var(--s6); max-width: 62ch; }
-  .page__meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: var(--t-sm); }
-  .page__type { color: var(--copper); }
-  .page__meta span:empty { display: none; }
-  h1 { font-size: var(--t-2xl); margin-top: var(--s2); letter-spacing: -0.025em; }
-  .page__summary { margin-top: var(--s2); font-size: var(--t-lg); line-height: 1.45; color: var(--silk); opacity: 0.86; }
-  .tags { list-style: none; padding: 0; margin: var(--s3) 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .tags li { padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pad); font-size: var(--t-xs); color: var(--muted); }
+  .entry__head { margin-top: var(--s4); max-width: 64ch; }
+  .entry__date { font-size: 1.6rem; }
+  h1 { font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; }
+  .entry__summary { margin-top: var(--s2); font-size: var(--t-lg); line-height: 1.5; color: var(--ink-2); }
+  .entry__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: var(--s2); font-size: var(--t-sm); color: var(--ink-2); }
+  .entry__type { font-weight: 600; color: var(--copper); }
+  .tags { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { padding: 3px 10px; border-radius: var(--pill); background: var(--paper-2); color: var(--ink-2); font-size: var(--t-xs); font-weight: 600; }
 
-  .page__cover { margin: var(--s6) 0 0; border-radius: var(--radius-tile); overflow: hidden; outline: 1px solid var(--line); outline-offset: -1px; }
-  .page__cover :global(img) { width: 100%; height: auto; max-height: 560px; object-fit: cover; }
+  .entry__cover { margin: var(--s6) 0 0; padding: 12px; background: var(--paper-3); box-shadow: var(--shadow); border-radius: var(--radius-sm); }
+  .entry__cover :global(img) { width: 100%; max-height: 560px; object-fit: cover; border-radius: 4px; }
+  .entry__cover.is-render :global(img) { background: var(--screen); object-fit: contain; padding: 3%; }
+  .entry__cover figcaption { margin-top: 8px; text-align: center; font-size: 1.35rem; }
 
-  .stages { list-style: none; padding: 0; margin: var(--s8) 0 0; display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 7px; }
-  .stage { position: relative; padding: 0 0 var(--s6) var(--s4); max-width: 68ch; }
-  .stage::before {
-    content: '';
-    position: absolute; left: -9px; top: 6px;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--mask); border: 3px solid var(--copper);
+  h2 { font-size: var(--t-xl); letter-spacing: -0.02em; }
+  .log { margin-top: var(--s8); }
+  .log__list { list-style: none; margin: var(--s3) 0 0; padding: 0; position: relative; }
+  /* the copper trace that strings the test points together */
+  .log__list::before {
+    content: ''; position: absolute; left: 9px; top: 12px; bottom: 12px;
+    width: 2.5px; background: var(--copper); opacity: 0.7;
   }
-  .stage__tp { display: block; margin-bottom: 4px; }
-  .stage__name { font-size: var(--t-lg); margin-bottom: var(--s1); }
-  .stage p { color: var(--muted); }
+  .log__step { position: relative; display: grid; grid-template-columns: 180px 1fr; gap: 4px 24px; padding: 0 0 var(--s4) 40px; }
+  .log__via {
+    position: absolute; left: 0; top: 4px;
+    width: 21px; height: 21px; border-radius: 50%;
+    border: 5px solid var(--copper); background: var(--paper);
+  }
+  .log__name { display: grid; gap: 0; }
+  .log__name .hand { font-size: 1.55rem; color: var(--ink); }
+  .log__text { color: var(--ink-2); max-width: 62ch; }
 
-  .prose { max-width: 68ch; margin-top: var(--s4); color: var(--muted); }
+  .prose { margin-top: var(--s6); max-width: 66ch; }
   .prose :global(p + p) { margin-top: var(--s2); }
+  .prose :global(h2) { margin: var(--s6) 0 var(--s2); }
   .prose :global(a) { color: var(--copper); }
 
-  .gallery { margin-top: var(--s8); display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s2); }
-  .gallery img, .gallery video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-tile); background: var(--surface); }
-
-  .kicad-slot { margin-top: var(--s8); }
-  .slot__title { font-size: var(--t-lg); margin-bottom: var(--s2); }
+  .photos, .files { margin-top: var(--s8); }
+  .photos h2, .files h2 { margin-bottom: var(--s3); }
+  .files__intro { margin: -12px 0 var(--s3); color: var(--ink-2); }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s6); }
 
-  .next { margin-top: var(--s12); border-top: 1px solid var(--line); }
-  .next a { display: grid; gap: 4px; padding-block: var(--s4); text-decoration: none; }
-  .next__label { color: var(--muted); font-size: var(--t-sm); }
-  .next__title { font-size: var(--t-xl); transition: color 0.2s var(--ease); }
-  .next a:hover .next__title { color: var(--gold); }
+  .next { margin-top: var(--s4); }
+  .next a { display: inline-grid; gap: 2px; text-decoration: none; }
+  .next .hand { font-size: 1.4rem; }
+  .next__title { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }
+  .next a:hover .next__title { text-decoration: underline; text-decoration-color: var(--copper); text-underline-offset: 4px; }
+
+  @media (max-width: 680px) {
+    .log__step { grid-template-columns: 1fr; }
+  }
 </style>

@@ -1,95 +1,118 @@
 ---
 import { person } from '../config';
-const links = [
-  { href: '#work', label: 'Work' },
-  { href: '#kicad', label: 'Boards' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
-];
-const { home = true } = Astro.props as { home?: boolean };
+import { NAV } from '../lib/nav';
+
+interface Props { current?: string }
+const { current } = Astro.props;
 ---
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="mark" href="/">
+    <a class="mark" href="/" aria-label={`${person.name}, home`}>
+      <svg class="mark__pad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></svg>
       <span class="mark__name">{person.name}</span>
-      <span class="refdes mark__rev">rev A</span>
     </a>
+
     <nav aria-label="Main">
-      <ul>
-        {links.map((l) => (
-          <li>
-            <a class="pad" href={home ? l.href : `/${l.href}`}>
-              <span class="pad__dot" aria-hidden="true"></span>
-              <span class="pad__trace" aria-hidden="true"></span>
-              <span class="pad__label">{l.label}</span>
-            </a>
+      <details class="menu" open>
+        <summary class="menu__toggle">menu</summary>
+        <ul class="menu__list">
+          {NAV.map((l) => (
+            <li>
+              <a class="pad" href={l.href} aria-current={current === l.key ? 'page' : undefined}>
+                <span class="pad__dot" aria-hidden="true"></span>{l.label}
+              </a>
+            </li>
+          ))}
+          <li class="menu__cta">
+            <a class="btn btn--copper" href="/contact/" aria-current={current === 'contact' ? 'page' : undefined}>say hi</a>
           </li>
-        ))}
-      </ul>
+        </ul>
+      </details>
     </nav>
   </div>
 </header>
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: color-mix(in srgb, var(--mask) 82%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid transparent;
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--line);
   }
-  .site-header__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3);
-    height: 64px;
-  }
-  .mark { display: inline-flex; align-items: baseline; gap: 10px; text-decoration: none; }
-  .mark__name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-  .mark__rev { color: var(--muted); }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 68px; }
+  .mark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .mark__pad { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2.5; transition: transform 0.6s var(--ease); }
+  .mark:hover .mark__pad { transform: rotate(180deg); }
+  .mark__name { font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 
-  ul { display: flex; gap: var(--s3); list-style: none; margin: 0; padding: 0; }
+  .menu__toggle { display: none; }
+  .menu__list { --pad-w: 84px; --pad-gap: 4px; display: flex; align-items: center; gap: var(--pad-gap); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
+  /* labels sit above their pads; one copper trace runs along the pads underneath */
+  .menu__list > li:not(.menu__cta) { position: relative; width: var(--pad-w); }
+  .menu__list > li:not(.menu__cta):not(:nth-last-child(2))::after {
+    content: '';
+    position: absolute;
+    left: 50%; bottom: 13px;
+    width: calc(var(--pad-w) + var(--pad-gap));
+    height: 2px;
+    background: var(--copper);
+    opacity: 0.55;
+    z-index: -1;
+  }
   .pad {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-    color: var(--muted);
+    display: flex; flex-direction: column-reverse; align-items: center; gap: 5px;
+    padding: 6px 4px 7px;
+    border-radius: var(--pill);
+    color: var(--ink-2);
+    font-weight: 600;
     font-size: var(--t-sm);
-    padding-block: 8px;
-    transition: color 0.2s var(--ease);
+    text-decoration: none;
+    transition: color 0.15s;
   }
   .pad__dot {
-    width: 12px; height: 12px;
-    border-radius: 50%;
+    width: 12px; height: 12px; border-radius: 50%;
     border: 3px solid var(--copper);
-    background: var(--mask);
-    flex: none;
-    transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+    background: var(--paper);
+    transition: background 0.2s, transform 0.2s var(--ease);
   }
-  .pad__trace {
-    width: 8px; height: 2px;
-    background: var(--copper);
-    opacity: 0.5;
-    transition: width 0.25s var(--ease), background 0.2s var(--ease), opacity 0.2s;
-  }
-  .pad__label { padding-left: 6px; }
-  .pad:hover, .pad:focus-visible { color: var(--silk); }
-  .pad:hover .pad__dot, .pad:focus-visible .pad__dot { border-color: var(--gold); background: var(--gold); }
-  .pad:hover .pad__trace, .pad:focus-visible .pad__trace { width: 14px; background: var(--gold); opacity: 1; }
+  .pad:hover { color: var(--ink); }
+  .pad:hover .pad__dot { transform: scale(1.2); }
+  .pad[aria-current='page'] { color: var(--ink); }
+  .pad[aria-current='page'] .pad__dot { background: var(--copper); }
+  .menu__cta { margin-left: 12px; }
+  .menu__cta .btn { padding: 10px 18px; }
 
-  @media (max-width: 560px) {
-    .mark__rev { display: none; }
-    .mark__name { font-size: var(--t-sm); }
-    ul { gap: 12px; }
-    .pad { font-size: 0.875rem; }
-    .pad__dot { width: 10px; height: 10px; border-width: 2.5px; }
-    .pad__trace { display: none; }
-    .pad__label { padding-left: 5px; }
-  }
-  @media (max-width: 440px) {
-    .pad__dot { display: none; }
-    .pad__label { padding-left: 0; }
+  @media (max-width: 760px) {
+    .menu { position: relative; }
+    .menu__toggle {
+      display: inline-flex; align-items: center;
+      padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: var(--pill);
+      font-weight: 600; font-size: var(--t-sm); cursor: pointer; list-style: none;
+      background: var(--paper-3);
+    }
+    .menu__toggle::-webkit-details-marker { display: none; }
+    .menu__list {
+      position: absolute; right: 0; top: calc(100% + 10px);
+      flex-direction: column; align-items: stretch; gap: 2px;
+      min-width: 210px; padding: 10px;
+      background: var(--paper-3); border: 1.5px solid var(--ink); border-radius: var(--radius);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .menu__list > li:not(.menu__cta) { width: auto; }
+    .menu__list > li:not(.menu__cta)::after { display: none; }
+    .menu__list::before { content: ''; position: absolute; left: 25px; top: 24px; bottom: 82px; width: 2px; background: var(--copper); opacity: 0.55; z-index: -1; }
+    .pad { flex-direction: row; gap: 10px; padding: 8px 10px; }
+    .menu__cta { margin: 8px 0 0; }
+    .menu__cta .btn { width: 100%; justify-content: center; }
   }
 </style>
+
+<script>
+  // The nav is a <details> so it works without JS. Desktop: always open. Phone: closed until tapped.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu');
+  const mq = matchMedia('(min-width: 761px)');
+  const sync = () => menu && (menu.open = mq.matches);
+  sync();
+  mq.addEventListener('change', sync);
+  menu?.querySelector('summary')?.addEventListener('click', (e) => mq.matches && e.preventDefault());
+</script>

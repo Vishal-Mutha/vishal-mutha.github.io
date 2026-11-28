@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Drop test fixtures from the published site
-        run: rm -rf public/kicad/fixture-*
+        run: rm -rf public/kicad/fixture-* src/assets/renders/fixture-*
       - uses: withastro/action@v5
         env:
           # Raises the GitHub API rate limit for the repo cards (built-in token, read-only).

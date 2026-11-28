@@ -2,7 +2,44 @@
   "sch": [
     "sch/sra_dev_board_2026.svg"
   ],
-  "pcbFront": "pcb-front.svg",
-  "pcbBack": "pcb-back.svg",
-  "exportedAt": "2026-11-28T12:14:47.171Z"
+  "pcb": {
+    "layers": [
+      {
+        "name": "B.Silkscreen",
+        "file": "pcb/sra_dev_board_2026-B_Silkscreen.svg",
+        "color": "#e8b2a7"
+      },
+      {
+        "name": "B.Mask",
+        "file": "pcb/sra_dev_board_2026-B_Mask.svg",
+        "color": "#02ffee"
+      },
+      {
+        "name": "B.Cu",
+        "file": "pcb/sra_dev_board_2026-B_Cu.svg",
+        "color": "#4d7fc4"
+      },
+      {
+        "name": "F.Cu",
+        "file": "pcb/sra_dev_board_2026-F_Cu.svg",
+        "color": "#c83434"
+      },
+      {
+        "name": "F.Mask",
+        "file": "pcb/sra_dev_board_2026-F_Mask.svg",
+        "color": "#d864ff"
+      },
+      {
+        "name": "F.Silkscreen",
+        "file": "pcb/sra_dev_board_2026-F_Silkscreen.svg",
+        "color": "#f2eda1"
+      },
+      {
+        "name": "Edge.Cuts",
+        "file": "pcb/sra_dev_board_2026-Edge_Cuts.svg",
+        "color": "#d0d2cd"
+      }
+    ]
+  },
+  "exportedAt": "2026-11-28T12:46:43.952Z"
 }

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { coverFor, getWork, TYPE_LABEL } from '../../lib/work';
+
+const work = await getWork();
+const fmt = (x: Date) => x.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const counts = { project: 0, experience: 0, achievement: 0 };
+work.forEach((e) => counts[e.data.type]++);
+const filters = [
+  { key: 'all', label: `Everything (${work.length})` },
+  { key: 'project', label: `Projects (${counts.project})` },
+  { key: 'experience', label: `Experience (${counts.experience})` },
+  { key: 'achievement', label: `Achievements (${counts.achievement})` },
+].filter((f) => f.key === 'all' || counts[f.key as keyof typeof counts] > 0);
+---
+<Base title="Work" description="Boards, robots and jobs, written up." current="work">
+  <header class="page-head wrap">
+    <p class="hand">the whole notebook</p>
+    <h1>Things I've built</h1>
+    <p>Boards I designed and soldered, robots I wired up, and the places I did it. Each one has its own page with photos and, where I can share them, the KiCad files.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Show">
+      {filters.map((f, i) => <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+    </div>
+
+    <ul class="cards" data-cards>
+      {work.map((e) => {
+        const c = coverFor(e);
+        return (
+          <li data-type={e.data.type}>
+            <a class="card" href={`/work/${e.id}/`}>
+              <span class:list={['card__pic', { 'is-render': c.render }]}>
+                <Image src={c.src} alt="" width={640} />
+              </span>
+              <span class="card__when hand">{fmt(e.data.date)}</span>
+              <span class="card__title">{e.data.title}</span>
+              <span class="card__summary">{e.data.summary}</span>
+              <span class="card__type">{TYPE_LABEL[e.data.type]}{e.data.org ? `, ${e.data.org.split(',')[0]}` : ''}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s4); }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--s4) var(--s3); }
+  .cards li[hidden] { display: none; }
+  .card { display: grid; gap: 4px; text-decoration: none; height: 100%; align-content: start; }
+  .card__pic {
+    display: block; aspect-ratio: 4 / 3; overflow: hidden; margin-bottom: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    box-shadow: 0 0 0 1.5px var(--line);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .card__pic.is-render { background: var(--screen); box-shadow: 0 0 0 1.5px var(--screen); }
+  .card__pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .card__pic.is-render :global(img) { object-fit: contain; padding: 6%; }
+  .card:hover .card__pic { transform: translateY(-3px) rotate(-0.6deg); box-shadow: 0 0 0 2px var(--copper), var(--shadow); }
+  .card__when { font-size: 1.3rem; }
+  .card__title { font-size: var(--t-lg); font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .card:hover .card__title { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .card__summary { color: var(--ink-2); font-size: var(--t-sm); }
+  .card__type { margin-top: 4px; font-size: var(--t-xs); font-weight: 600; color: var(--copper); }
+</style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-cards] > li')];
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      items.forEach((li) => (li.hidden = f !== 'all' && li.dataset.type !== f));
+    });
+  }
+</script>

@@ -1,7 +1,8 @@
 # Vishal Mutha — portfolio
 
-Static Astro site on a matte-black "PCB" theme: a two-row media belt, a page per project, and a
-KiCad viewer (exported SVG snapshots plus an optional live viewer powered by KiCanvas).
+Static Astro site styled like a lab notebook on engineering paper, with copper traces running through it.
+Pages: home (hello + photo belt), `/work/`, `/work/<slug>/`, `/boards/` (KiCad viewer), `/notebook/`,
+`/about/` and `/contact/`.
 
 ## Everyday commands
 
@@ -32,9 +33,6 @@ cover: ../../assets/work/<slug>/cover.jpg
 featured: true                # featured items come first
 order: 1                      # lower comes first
 draft: false                  # true hides it from the live site
-media:                        # photos and short videos for the gallery and the belt
-  - { src: /media/<slug>/bringup.mp4, kind: video, poster: /media/<slug>/bringup.jpg, alt: Bring-up on the bench }
-  - { src: /media/<slug>/assembled.jpg, kind: image, alt: Assembled board }
 stages:                       # each one is optional; shown in this order
   schematic: ...
   pcb: ...
@@ -50,21 +48,32 @@ kicad:                        # optional
   pcb: path/to/board.kicad_pcb
   sheets: []                  # extra hierarchical sheets, for the live viewer
   mode: auto                  # auto | snapshot | live
-  publishLayouts: true        # false = NDA: no viewer, a "Design files are private" card instead
+  publishLayouts: true        # false = NDA: no viewer, a short "under NDA" note instead
 ---
 Optional longer write-up in Markdown.
 ```
 
-- **Cover images** go in `src/assets/work/<slug>/` (any size; Astro optimizes them).
-  `node scripts/make-placeholder-covers.mjs` makes a placeholder for entries that lack one.
-- **Videos** go in `public/media/<slug>/`. Keep them short and small (H.264 MP4 or WebM, under ~5 MB),
-  and give each a poster image. The first video in `media` plays in the belt.
+## Photos and videos
+
+Drop files into folders named after the entry; they appear on the home belt (shuffled on every visit),
+in the photo grid on the entry's page, and in the click-to-enlarge viewer.
+
+- **Photos:** `src/assets/gallery/<slug>/` (jpg, png, webp; any size, Astro optimizes them).
+- **Videos:** `public/gallery/<slug>/` (short H.264 MP4 or WebM, ideally under ~5 MB).
+  A poster is any image with the same name, e.g. `bringup.mp4` + `bringup.jpg`.
+- **Captions come from file names:** `03-first-power-up.jpg` becomes "First power up" (a leading number
+  only sets the order). Camera names like `IMG_2041.jpg` get no caption.
+- Boards with a KiCad export also get their 3D render on the belt.
+- The first photo becomes the entry's picture on cards; without photos, the 3D render, then
+  `cover:` is used. `node scripts/make-placeholder-covers.mjs` makes a placeholder cover.
+- **Your photo** on the about page: `src/assets/me.jpg`.
 
 ## KiCad boards
 
 1. Fill in the `kicad` block of the entry.
 2. Run `npm run kicad:export`. It clones each repo with your own git login (so private repos work),
-   runs `kicad-cli`, and writes SVGs to `public/kicad/<slug>/`.
+   runs `kicad-cli`, and writes schematic sheets and one SVG per PCB layer to `public/kicad/<slug>/`,
+   plus two 3D renders to `src/assets/renders/<slug>/`.
    - One entry: `npm run kicad:export -- --only <slug>`
    - From a local checkout: `npm run kicad:export -- --only <slug> --from ~/path/to/repo`
 3. Commit the generated files.
@@ -72,13 +81,15 @@ Optional longer write-up in Markdown.
 Anything exported is public once deployed. For NDA work set `publishLayouts: false`; the export
 then deletes old snapshots for that entry.
 
-The live viewer loads files from `raw.githubusercontent.com`, so it only works for **public** repos.
-If it can't load, visitors see the snapshot instead.
+The viewer has three views: **Schematic** (with a sheet list), **PCB layers** (toggle each layer,
+presets for top / bottom / copper / all, view from below) and **3D**. "Open in KiCanvas" loads the
+current view's KiCad file from `raw.githubusercontent.com`, so it only works for **public** repos;
+if it can't load, visitors are put back on the exported view.
 
 ## Settings
 
-`src/config.ts` holds the site URL, GitHub username, bio, skills and the repos shown in the GitHub section
-(`featuredRepos`).
+`src/config.ts` holds the site URL, GitHub username, bio, skills, the "on my bench" board shown on the
+home page (`bench`), the contact page topics (`talkAbout`) and the repos shown on the about page (`featuredRepos`).
 
 ## Deploying (GitHub Pages)
 

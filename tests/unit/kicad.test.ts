@@ -28,3 +28,31 @@ describe('viewerState', () => {
   it('is unavailable when no files are listed', () =>
     expect(viewerState({ ...base, pcb: undefined }, false)).toBe('unavailable'));
 });
+
+import { layerLabel, presetLayers, PRESETS } from '../../src/lib/kicad';
+
+const LAYERS = ['B.Silkscreen', 'B.Mask', 'B.Cu', 'In2.Cu', 'In1.Cu', 'F.Cu', 'F.Mask', 'F.Silkscreen', 'Edge.Cuts'];
+
+describe('layerLabel', () => {
+  it('names layers the way a person would', () => {
+    expect(layerLabel('F.Cu')).toBe('Top copper');
+    expect(layerLabel('B.Cu')).toBe('Bottom copper');
+    expect(layerLabel('In2.Cu')).toBe('Inner copper 2');
+    expect(layerLabel('F.Silkscreen')).toBe('Top silkscreen');
+    expect(layerLabel('B.Mask')).toBe('Bottom solder mask');
+    expect(layerLabel('Edge.Cuts')).toBe('Board outline');
+    expect(layerLabel('User.Drawings')).toBe('User.Drawings');
+  });
+});
+
+describe('presetLayers', () => {
+  it('top shows the top side and the outline', () =>
+    expect(presetLayers('top', LAYERS)).toEqual(['F.Cu', 'F.Mask', 'F.Silkscreen', 'Edge.Cuts']));
+  it('bottom shows the bottom side and the outline', () =>
+    expect(presetLayers('bottom', LAYERS)).toEqual(['B.Silkscreen', 'B.Mask', 'B.Cu', 'Edge.Cuts']));
+  it('copper shows every copper layer and the outline', () =>
+    expect(presetLayers('copper', LAYERS)).toEqual(['B.Cu', 'In2.Cu', 'In1.Cu', 'F.Cu', 'Edge.Cuts']));
+  it('all shows everything', () => expect(presetLayers('all', LAYERS)).toEqual(LAYERS));
+  it('every preset is offered in the order top, bottom, copper, all', () =>
+    expect(PRESETS.map((p) => p.key)).toEqual(['top', 'bottom', 'copper', 'all']));
+});

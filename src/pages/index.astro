@@ -1,61 +1,155 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Background from '../components/Background.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import TraceSpine from '../components/TraceSpine.astro';
-import Section from '../components/Section.astro';
 import Belt from '../components/Belt.astro';
-import Process from '../components/Process.astro';
-import Timeline from '../components/Timeline.astro';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
-import KicadBoards from '../components/KicadBoards.astro';
-import GithubRepos from '../components/GithubRepos.astro';
-import { fetchRepoCards } from '../lib/github';
-import { GITHUB_USER, featuredRepos } from '../config';
-import { getWork, toBeltItem } from '../lib/work';
+import Trace from '../components/Trace.astro';
+import { bench, person } from '../config';
+import { coverFor, getGallery, getWork } from '../lib/work';
 
 const work = await getWork();
-const beltItems = await Promise.all(work.map(toBeltItem));
-const repos = await fetchRepoCards(GITHUB_USER, featuredRepos);
+const gallery = await getGallery(work);
+const benchEntry = work.find((e) => e.id === bench.slug);
+const benchPic = benchEntry ? coverFor(benchEntry) : null;
+
+const doors = [
+  { href: '/work/', title: 'Work', text: 'Every board, robot and job, written up like a lab notebook.' },
+  { href: '/boards/', title: 'Boards', text: 'Open my KiCad files: schematics, copper layers and 3D views.' },
+  { href: '/notebook/', title: 'Notebook', text: 'What I worked on and when, from first year to now.' },
+  { href: '/about/', title: 'About', text: 'Who I am, what I use and how I take a board from idea to working.' },
+];
 ---
 <Base>
-  <Background slot="background" />
-  <Header />
-  <main id="content">
-    <Hero />
-    <div class="board">
-      <TraceSpine />
-      <Section id="work" refdes="U1" title="Work" intro="Boards I designed, assembled and brought up, and the places I built them.">
-        <Belt items={beltItems} />
-      </Section>
-      <Section id="process" refdes="U2" title="How I build a board" intro="Every board goes through the same five checkpoints, and I own each one.">
-        <Process />
-      </Section>
-      <Section id="kicad" refdes="U3" title="Boards in KiCad" intro="Schematics and layouts exported straight from my KiCad projects. Switch boards, pan around, and open the interactive viewer.">
-        <KicadBoards entries={work} />
-      </Section>
-      <Section id="experience" refdes="U4" title="Experience and recognition">
-        <Timeline entries={work.filter((e) => e.data.type !== 'project')} />
-      </Section>
-      <Section id="about" refdes="U5" title="About">
-        <About />
-      </Section>
-      {repos.length > 0 && (
-        <Section id="github" refdes="U6" title="On GitHub" intro="Firmware, tools and hardware repos I keep public.">
-          <GithubRepos repos={repos} />
-        </Section>
-      )}
-      <Section id="contact" refdes="J1" title="Contact">
-        <Contact />
-      </Section>
+  <section class="hello wrap">
+    <div class="hello__text">
+      <p class="hand hello__wave">hi there!</p>
+      <h1>I'm {person.first}. I make circuit boards, then make them work.</h1>
+      <p class="hello__lede">{person.tagline} {person.intro}</p>
+      <div class="hello__cta">
+        <a class="btn btn--copper" href="/work/">See my work</a>
+        <a class="btn" href="/contact/">Say hi</a>
+      </div>
+      <p class="hello__where">Based in {person.location}. Looking to build hardware with a startup.</p>
     </div>
-  </main>
-  <Footer />
+
+    {benchEntry && benchPic && (
+      <a class="polaroid" href={`/work/${benchEntry.id}/`}>
+        <span class="polaroid__tape" aria-hidden="true"></span>
+        <span class:list={['polaroid__pic', { 'is-render': benchPic.render }]}>
+          <Image src={benchPic.src} alt={`${benchEntry.data.title}`} width={640} loading="eager" />
+        </span>
+        <span class="polaroid__caption hand">on my bench: {bench.label}</span>
+      </a>
+    )}
+  </section>
+
+  <Trace seed={7} height={80} tracks={3} />
+
+  <section class="bench" aria-labelledby="bench-title">
+    <div class="wrap bench__head">
+      <h2 id="bench-title">From the bench</h2>
+      <p class="hand">hover to pause, click to look closer</p>
+    </div>
+    <Belt items={gallery} />
+  </section>
+
+  <section class="doors wrap" aria-labelledby="doors-title">
+    <h2 id="doors-title" class="visually-hidden">Where to next</h2>
+    <div class="doors__grid">
+    <svg class="doors__trace" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-trace>
+      <path d="M0 20 H1000" pathLength="1" />
+    </svg>
+    <ul class="doors__list">
+      {doors.map((d) => (
+        <li>
+          <a class="door" href={d.href}>
+            <span class="door__pad" aria-hidden="true"></span>
+            <span class="door__title">{d.title}</span>
+            <span class="door__text">{d.text}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .board { position: relative; }
+  .hello {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--s8);
+    align-items: center;
+    padding-top: var(--s12);
+    padding-bottom: var(--s6);
+  }
+  .hello__wave { font-size: 2rem; margin-bottom: 6px; }
+  .hello h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; max-width: 17ch; }
+  .hello__lede { margin-top: var(--s3); font-size: var(--t-lg); line-height: 1.5; color: var(--ink-2); max-width: 48ch; }
+  .hello__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
+  .hello__where { margin-top: var(--s3); color: var(--ink-3); font-size: var(--t-sm); }
+
+  .polaroid {
+    position: relative;
+    justify-self: center;
+    display: grid;
+    gap: 10px;
+    width: min(100%, 420px);
+    padding: 14px 14px 18px;
+    background: var(--paper-3);
+    box-shadow: var(--shadow), 0 0 0 1px rgba(28, 42, 41, 0.06);
+    transform: rotate(2.2deg);
+    text-decoration: none;
+    transition: transform 0.35s var(--ease);
+  }
+  .polaroid:hover { transform: rotate(0.6deg) translateY(-4px); }
+  .polaroid__tape {
+    position: absolute; top: -12px; left: 50%;
+    width: 110px; height: 26px;
+    background: rgba(244, 225, 124, 0.55);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .polaroid__pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
+  .polaroid__pic.is-render { background: var(--screen); }
+  .polaroid__pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .polaroid__pic.is-render :global(img) { object-fit: contain; padding: 4%; }
+  .polaroid__caption { font-size: 1.55rem; text-align: center; }
+
+  .bench { margin-top: var(--s2); }
+  .bench__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: var(--s3); }
+  .bench__head h2 { font-size: var(--t-2xl); }
+
+  .doors { position: relative; margin-top: var(--s12); }
+  /* from the first pad to the last: the 4th column starts at 75% + ¾ of a gap */
+  .doors__trace { position: absolute; left: 10px; top: 0; width: calc(75% + 0.75 * var(--s3)); height: 40px; overflow: visible; z-index: -1; }
+  .doors__trace path { fill: none; stroke: var(--copper); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease); }
+  .doors__trace:global(.is-drawn) path { stroke-dashoffset: 0; }
+  .doors__grid { position: relative; isolation: isolate; }
+  .doors__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); position: relative; }
+  .door { display: grid; gap: 6px; padding-top: 44px; text-decoration: none; position: relative; }
+  .door__pad {
+    position: absolute; top: 10px; left: 0;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 4px solid var(--copper); background: var(--paper);
+    transition: background 0.2s, transform 0.2s var(--ease);
+  }
+  .door:hover .door__pad, .door:focus-visible .door__pad { background: var(--copper); transform: scale(1.15); }
+  .door__title { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }
+  .door:hover .door__title { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .door__text { color: var(--ink-2); font-size: var(--t-sm); max-width: 30ch; }
+
+  @media (max-width: 900px) {
+    .hello { grid-template-columns: 1fr; gap: var(--s6); padding-top: var(--s8); }
+    .polaroid { width: min(86%, 380px); }
+    .doors__trace { display: none; }
+    .doors__list { grid-template-columns: 1fr 1fr; row-gap: var(--s4); }
+  }
+  @media (max-width: 520px) {
+    .doors__list { grid-template-columns: 1fr; gap: var(--s3); }
+    .door { padding-top: 0; padding-left: 36px; }
+    .door__pad { top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doors__trace path { stroke-dashoffset: 0; transition: none; }
+    .polaroid { transition: none; }
+  }
 </style>

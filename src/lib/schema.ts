@@ -26,9 +26,6 @@ export function makeWorkSchema<I extends z.ZodType>(image: () => I) {
     summary: z.string().max(200),
     tags: z.array(z.string()).default([]),
     cover: image(),
-    media: z
-      .array(z.object({ src: z.string(), kind: z.enum(['image', 'video']), poster: z.string().optional(), alt: z.string() }))
-      .default([]),
     featured: z.boolean().default(false),
     order: z.number().default(100),
     draft: z.boolean().default(false),

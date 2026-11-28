@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { getWork, TYPE_LABEL } from '../lib/work';
+
+// Newest first, grouped by year. Built from the same entries as the work pages.
+const work = (await getWork()).sort((a, b) => (b.data.endDate ?? b.data.date).getTime() - (a.data.endDate ?? a.data.date).getTime());
+const byYear = new Map<number, typeof work>();
+for (const e of work) {
+  const y = (e.data.endDate ?? e.data.date).getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), e]);
+}
+const fmt = (x: Date) => x.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+const span = (e: (typeof work)[number]) =>
+  e.data.endDate ? `${fmt(e.data.date)} ${e.data.date.getUTCFullYear()} to ${fmt(e.data.endDate)}` : fmt(e.data.date);
+---
+<Base title="Notebook" description="What I worked on and when." current="notebook">
+  <header class="page-head wrap">
+    <p class="hand">dear diary,</p>
+    <h1>Notebook</h1>
+    <p>What I worked on and when, newest first. Each entry links to the full write-up.</p>
+  </header>
+
+  <div class="wrap">
+    {[...byYear].map(([year, entries]) => (
+      <section class="year" aria-labelledby={`y${year}`}>
+        <h2 id={`y${year}`} class="year__label">{year}</h2>
+        <ol class="log">
+          {entries.map((e) => (
+            <li class="log__entry">
+              <span class="log__via" aria-hidden="true"></span>
+              <p class="log__when hand">{span(e)}</p>
+              <div class="log__body">
+                <h3><a href={`/work/${e.id}/`}>{e.data.title}</a></h3>
+                <p>{e.data.summary}</p>
+                <p class="log__type">{TYPE_LABEL[e.data.type]}{e.data.org ? `, ${e.data.org}` : ''}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .year { margin-top: var(--s4); }
+  .year__label { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-bottom: var(--s2); }
+  .log { list-style: none; margin: 0; padding: 0; position: relative; }
+  .log::before { content: ''; position: absolute; left: 9px; top: 10px; bottom: 0; width: 2.5px; background: var(--copper); opacity: 0.7; }
+  .log__entry { position: relative; display: grid; grid-template-columns: 170px 1fr; gap: 4px 24px; padding: 0 0 var(--s4) 44px; }
+  .log__via { position: absolute; left: 0; top: 6px; width: 21px; height: 21px; border-radius: 50%; border: 5px solid var(--copper); background: var(--paper); }
+  .log__when { font-size: 1.4rem; padding-top: 2px; }
+  .log__body { max-width: 62ch; }
+  .log__body h3 { font-size: var(--t-lg); }
+  .log__body h3 a { text-decoration: none; }
+  .log__body h3 a:hover { text-decoration: underline; text-decoration-color: var(--copper); text-underline-offset: 3px; }
+  .log__body p { color: var(--ink-2); margin-top: 4px; }
+  .log__body .log__type { font-size: var(--t-xs); font-weight: 600; color: var(--copper); }
+  @media (max-width: 640px) { .log__entry { grid-template-columns: 1fr; } }
+</style>

@@ -21,37 +21,40 @@ function cover(slug, label) {
   let parts = '';
   // one main IC
   const icw = 60 + r() * 30, icx = bx + bw * (0.3 + r() * 0.3), icy = by + bh * (0.3 + r() * 0.2);
-  parts += `<rect x="${icx}" y="${icy}" width="${icw}" height="${icw}" rx="3" fill="none" stroke="#e9e6df" stroke-opacity=".5"/>`;
+  parts += `<rect x="${icx}" y="${icy}" width="${icw}" height="${icw}" rx="3" fill="none" stroke="#1c2a29" stroke-opacity=".55" stroke-width="1.5"/>`;
   for (let i = 0; i < 6; i++) {
     const t = icy + 8 + (i * (icw - 16)) / 5;
-    parts += `<line x1="${icx - 6}" y1="${t}" x2="${icx}" y2="${t}" stroke="#c8894a"/><line x1="${icx + icw}" y1="${t}" x2="${icx + icw + 6}" y2="${t}" stroke="#c8894a"/>`;
+    parts += `<line x1="${icx - 6}" y1="${t}" x2="${icx}" y2="${t}" stroke="#b2602a" stroke-width="1.5"/><line x1="${icx + icw}" y1="${t}" x2="${icx + icw + 6}" y2="${t}" stroke="#b2602a" stroke-width="1.5"/>`;
   }
   // traces
   for (let i = 0; i < 5; i++) {
     const y = by + 24 + r() * (bh - 48);
     const x2 = bx + 20 + r() * (bw - 40);
-    parts += `<path d="M${bx + 16} ${y} H${(x2 + bx) / 2} L${x2} ${y + (r() > 0.5 ? 18 : -18)}" fill="none" stroke="#c8894a" stroke-opacity=".55" stroke-width="2"/>`;
-    parts += `<circle cx="${x2}" cy="${y + (r() > 0.5 ? 18 : -18)}" r="4" fill="none" stroke="#c8894a" stroke-width="2"/>`;
+    parts += `<path d="M${bx + 16} ${y} H${(x2 + bx) / 2} L${x2} ${y + (r() > 0.5 ? 18 : -18)}" fill="none" stroke="#b2602a" stroke-opacity=".8" stroke-width="2.2"/>`;
+    parts += `<circle cx="${x2}" cy="${y + (r() > 0.5 ? 18 : -18)}" r="4.5" fill="#f2f4ee" stroke="#b2602a" stroke-width="2.2"/>`;
   }
   // passives
   for (let i = 0; i < 6; i++) {
     const x = bx + 20 + r() * (bw - 60), y = by + 20 + r() * (bh - 40);
-    parts += `<rect x="${x}" y="${y}" width="22" height="10" rx="1.5" fill="none" stroke="#e9e6df" stroke-opacity=".35"/>`;
+    parts += `<rect x="${x}" y="${y}" width="22" height="10" rx="1.5" fill="none" stroke="#1c2a29" stroke-opacity=".4" stroke-width="1.3"/>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-<rect width="${W}" height="${H}" fill="#141716"/>
-<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#101211" stroke="#c8894a" stroke-opacity=".7" stroke-width="2"/>
+<!-- placeholder: replace by adding photos to src/assets/gallery/${slug}/ -->
+<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#4a705c" stroke-opacity=".12"/></pattern></defs>
+<rect width="${W}" height="${H}" fill="#e8ece3"/><rect width="${W}" height="${H}" fill="url(#g)"/>
+<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#fbfcf9" stroke="#1c2a29" stroke-opacity=".75" stroke-width="2"/>
 ${parts}
-<text x="${bx + 14}" y="${by + bh - 14}" fill="#e9e6df" fill-opacity=".55" font-family="monospace" font-size="13">${label}</text>
+<text x="${bx + 14}" y="${by + bh - 14}" fill="#4f5e5b" font-family="monospace" font-size="13">${label}</text>
 </svg>`;
 }
 
 for (const f of fs.readdirSync(workDir).filter((f) => f.endsWith('.md'))) {
   const slug = f.replace(/\.md$/, '');
   const out = path.join(assetDir, slug, 'cover.svg');
-  if (fs.existsSync(out)) continue;
+  // only (re)write generated placeholders, never a real cover
+  if (fs.existsSync(out) && !/placeholder|#141716/.test(fs.readFileSync(out, 'utf8'))) continue;
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const title = /title:\s*['"]?(.+?)['"]?\s*$/m.exec(fs.readFileSync(path.join(workDir, f), 'utf8'))?.[1] ?? slug;
-  fs.writeFileSync(out, cover(slug, title.toUpperCase().slice(0, 34)));
+  fs.writeFileSync(out, cover(slug, title.slice(0, 40)));
   console.log('cover', out);
 }

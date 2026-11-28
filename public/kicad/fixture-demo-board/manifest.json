@@ -3,7 +3,44 @@
     "sch/pic_programmer.svg",
     "sch/pic_programmer-pic_sockets.svg"
   ],
-  "pcbFront": "pcb-front.svg",
-  "pcbBack": "pcb-back.svg",
-  "exportedAt": "2026-11-28T12:14:19.191Z"
+  "pcb": {
+    "layers": [
+      {
+        "name": "B.Silkscreen",
+        "file": "pcb/pic_programmer-B_Silkscreen.svg",
+        "color": "#e8b2a7"
+      },
+      {
+        "name": "B.Mask",
+        "file": "pcb/pic_programmer-B_Mask.svg",
+        "color": "#02ffee"
+      },
+      {
+        "name": "B.Cu",
+        "file": "pcb/pic_programmer-bottom_layer.svg",
+        "color": "#4d7fc4"
+      },
+      {
+        "name": "F.Cu",
+        "file": "pcb/pic_programmer-top_layer.svg",
+        "color": "#c83434"
+      },
+      {
+        "name": "F.Mask",
+        "file": "pcb/pic_programmer-F_Mask.svg",
+        "color": "#d864ff"
+      },
+      {
+        "name": "F.Silkscreen",
+        "file": "pcb/pic_programmer-F_Silkscreen.svg",
+        "color": "#f2eda1"
+      },
+      {
+        "name": "Edge.Cuts",
+        "file": "pcb/pic_programmer-Edge_Cuts.svg",
+        "color": "#d0d2cd"
+      }
+    ]
+  },
+  "exportedAt": "2026-11-28T12:57:58.031Z"
 }

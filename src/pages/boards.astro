@@ -1,0 +1,60 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import KicadViewer from '../components/KicadViewer.astro';
+import { getWork } from '../lib/work';
+
+// Only boards with exported files, so this page never leads with a viewer that might not load.
+const boards = (await getWork()).filter(
+  (e) => e.data.kicad?.publishLayouts !== false && fs.existsSync(path.join(process.cwd(), 'public/kicad', e.id, 'manifest.json')),
+);
+---
+<Base title="Boards" description="Schematics, PCB layers and 3D views from my KiCad projects." current="boards">
+  <header class="page-head wrap">
+    <p class="hand">open them up</p>
+    <h1>Boards in KiCad</h1>
+    <p>These are the real design files, exported from my KiCad projects on GitHub. Flip through the schematic, turn copper layers on and off, or open the board in an interactive viewer.</p>
+  </header>
+
+  <div class="wrap">
+    {boards.length > 0 ? (
+      <>
+        <div class="pick" role="group" aria-label="Board">
+          {boards.map((b, i) => (
+            <button type="button" class="chip" data-pick={b.id} aria-pressed={i === 0 ? 'true' : 'false'}>{b.data.title}</button>
+          ))}
+        </div>
+        {boards.map((b, i) => (
+          <section class="board" data-board-item={b.id} hidden={i !== 0} aria-label={b.data.title}>
+            <KicadViewer slug={b.id} title={b.data.title} kicad={b.data.kicad} />
+            <p class="board__more"><a class="link" href={`/work/${b.id}/`}>The story behind {b.data.title}</a></p>
+          </section>
+        ))}
+      </>
+    ) : (
+      <div class="empty">
+        <p>Schematic and PCB views are on their way. Until then, every board is written up on the work page.</p>
+        <a class="btn" href="/work/">Browse the work</a>
+      </div>
+    )}
+  </div>
+</Base>
+
+<style>
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s4); }
+  .board[hidden] { display: none; }
+  .board__more { margin-top: var(--s2); font-weight: 600; }
+  .empty { display: grid; gap: var(--s2); justify-items: start; color: var(--ink-2); }
+</style>
+
+<script>
+  const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-board-item]')];
+  for (const p of picks) {
+    p.addEventListener('click', () => {
+      picks.forEach((o) => o.setAttribute('aria-pressed', String(o === p)));
+      items.forEach((it) => (it.hidden = it.dataset.boardItem !== p.dataset.pick));
+    });
+  }
+</script>

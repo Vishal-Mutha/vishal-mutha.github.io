@@ -1,0 +1,44 @@
+---
+import { routeBus } from '../lib/trace';
+
+interface Props {
+  seed: number;
+  height?: number;
+  tracks?: number;
+  class?: string;
+}
+const { seed, height = 72, tracks = 3, class: cls } = Astro.props;
+const W = 1120;
+const bus = routeBus({ seed, width: W, height, tracks, pitch: 9 });
+---
+<svg class:list={['trace', cls]} viewBox={`0 0 ${W} ${height}`} aria-hidden="true" data-trace>
+  {bus.paths.map((d) => <path d={d} pathLength="1" />)}
+  {bus.vias.map((v) => <circle cx={v.x} cy={v.y} r="5" />)}
+</svg>
+
+<style>
+  .trace { width: 100%; height: auto; overflow: visible; }
+  path {
+    fill: none;
+    stroke: var(--copper);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease);
+  }
+  circle {
+    fill: var(--paper);
+    stroke: var(--copper);
+    stroke-width: 2.2;
+    opacity: 0;
+    transition: opacity 0.4s 1.2s;
+  }
+  :global(.is-drawn) path { stroke-dashoffset: 0; }
+  :global(.is-drawn) circle { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    path { stroke-dashoffset: 0; transition: none; }
+    circle { opacity: 1; transition: none; }
+  }
+</style>

@@ -23,20 +23,20 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 
 <a class="repos__all" href={person.github} target="_blank" rel="noopener">All repositories on GitHub</a>
 
 <style>
-  .repos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s2); }
+  .repos { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s2); }
   a:not(.repos__all) {
-    display: grid; gap: 8px; align-content: start; height: 100%;
-    padding: var(--s3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-tile);
-    background: var(--surface);
+    display: grid; gap: 6px; align-content: start; height: 100%;
+    padding: 18px 20px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-3);
     text-decoration: none;
-    transition: border-color 0.2s var(--ease);
+    transition: border-color 0.2s, transform 0.2s var(--ease);
   }
-  a:not(.repos__all):hover { border-color: var(--gold); }
-  .repos__name { font-family: var(--font-silk); font-size: var(--t-sm); color: var(--copper); }
-  .repos__desc { color: var(--silk); font-size: var(--t-sm); }
-  .repos__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: var(--t-xs); }
-  .repos__all { display: inline-block; margin-top: var(--s3); color: var(--copper); font-size: var(--t-sm); }
-  .repos__all:hover { color: var(--gold); }
+  a:not(.repos__all):hover { border-color: var(--copper); transform: translateY(-2px); }
+  .repos__name { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 500; color: var(--copper-deep); overflow-wrap: anywhere; }
+  .repos__desc { color: var(--ink-2); font-size: var(--t-sm); }
+  .repos__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-3); font-size: var(--t-xs); }
+  .repos__all { display: inline-block; margin-top: var(--s3); color: var(--copper); font-weight: 600; font-size: var(--t-sm); }
+  .repos__all:hover { color: var(--copper-deep); }
 </style>

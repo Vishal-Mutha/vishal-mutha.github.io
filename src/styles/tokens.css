@@ -1,32 +1,40 @@
 :root {
-  /* Solder mask + copper. One accent only. */
-  --mask: #0b0d0c;
-  --surface: #141716;
-  --surface-2: #1b1f1d;
-  --line: #262b29;
-  --copper: #c8894a;
-  --gold: #d9b36c; /* active / hover only */
-  --silk: #e9e6df;
-  --muted: #8a8f8b;
+  /* Engineering-pad paper, ink, and copper. */
+  --paper: #f2f4ee;
+  --paper-2: #e8ece3;      /* cards, raised paper */
+  --paper-3: #fbfcf9;      /* photo borders, light surfaces */
+  --grid: rgba(74, 112, 92, 0.09);
+  --grid-major: rgba(74, 112, 92, 0.15);
+  --line: #cfd8cb;
+  --ink: #1c2a29;          /* blue-black fountain-pen ink */
+  --ink-2: #4f5e5b;        /* secondary text */
+  --ink-3: #7c8985;        /* tertiary, dates */
+  --copper: #b2602a;
+  --copper-deep: #8c4519;  /* hover / pressed */
+  --copper-soft: rgba(178, 96, 42, 0.14);
+  --highlight: #f4e17c;    /* highlighter pen, used sparingly */
+  --screen: #101513;       /* the dark "monitor" the PCB viewer sits on */
 
-  --font-body: 'Instrument Sans', system-ui, sans-serif;
-  --font-silk: 'JetBrains Mono', ui-monospace, monospace;
+  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat Variable', 'Comic Sans MS', cursive;
 
-  /* 8px grid */
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px; --s16: 128px;
-  --max: 1100px;
+  --max: 1120px;
   --gutter: clamp(16px, 4vw, 48px);
-  --radius-pad: 999px;
-  --radius-tile: 6px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --pill: 999px;
 
-  /* Type scale (perfect fourth) */
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
   --t-base: 1.0625rem;
-  --t-lg: 1.375rem;
-  --t-xl: 1.875rem;
-  --t-2xl: clamp(2.25rem, 5vw, 3.5rem);
-  --t-hero: clamp(2.75rem, 7.5vw, 5.75rem);
+  --t-lg: 1.3125rem;
+  --t-xl: 1.75rem;
+  --t-2xl: clamp(2rem, 4.5vw, 3rem);
+  --t-hero: clamp(2.75rem, 7vw, 5.25rem);
+  --t-hand: 1.5rem;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow: 0 1px 0 rgba(28, 42, 41, 0.06), 0 8px 24px -12px rgba(28, 42, 41, 0.22);
 }

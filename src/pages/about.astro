@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import GithubRepos from '../components/GithubRepos.astro';
+import Trace from '../components/Trace.astro';
+import { fetchRepoCards } from '../lib/github';
+import { GITHUB_USER, featuredRepos, person, skills } from '../config';
+
+// Drop a photo at src/assets/me.jpg (or .png/.webp) and it shows up here.
+const me = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/assets/me.{jpg,jpeg,png,webp}', { eager: true }))[0]?.default;
+const repos = await fetchRepoCards(GITHUB_USER, featuredRepos);
+
+const steps = [
+  { name: 'Schematic', text: 'Pick the parts, read the datasheets closely, capture the circuit in KiCad.' },
+  { name: 'Layout', text: 'Route multi-layer boards with power paths, return currents and rework in mind.' },
+  { name: 'Assembly', text: 'Solder and reflow the first boards myself, so I know every joint.' },
+  { name: 'Bring-up', text: 'Power rails first, then each interface on the scope and logic analyzer.' },
+  { name: 'Firmware and test', text: 'Write test firmware with AI assistance, so every block is proven before it ships.' },
+];
+---
+<Base title="About" description={person.bio[0]} current="about">
+  <section class="intro wrap">
+    <div>
+      <p class="hand">nice to meet you</p>
+      <h1>About me</h1>
+      <div class="bio">{person.bio.map((p) => <p>{p}</p>)}</div>
+      <p class="intro__links">
+        <a class="btn" href={person.resume}>Download my résumé</a>
+        <a class="btn btn--copper" href="/contact/">Say hi</a>
+      </p>
+    </div>
+    {me && (
+      <figure class="me">
+        <Image src={me} alt={`${person.name}`} width={520} />
+        <figcaption class="hand">that's me</figcaption>
+      </figure>
+    )}
+  </section>
+
+  <Trace seed={53} height={64} tracks={3} />
+
+  <section class="wrap block" aria-labelledby="how">
+    <h2 id="how">How I take a board from idea to working</h2>
+    <p class="block__intro">Every board goes through the same five checkpoints, and I like owning each one.</p>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li>
+          <span class="steps__via" aria-hidden="true"></span>
+          <span class="refdes">TP{i + 1}</span>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap block" aria-labelledby="tools">
+    <h2 id="tools">What I work with</h2>
+    <div class="skills">
+      {skills.map((g) => (
+        <div>
+          <h3 class="hand">{g.group}</h3>
+          <ul>{g.items.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {repos.length > 0 && (
+    <section class="wrap block" aria-labelledby="gh">
+      <h2 id="gh">On GitHub</h2>
+      <p class="block__intro">Firmware, tools and hardware repos I keep public.</p>
+      <GithubRepos repos={repos} />
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1fr auto; gap: var(--s8); align-items: start; padding-top: var(--s8); padding-bottom: var(--s6); }
+  .intro h1 { font-size: var(--t-2xl); }
+  .bio { margin-top: var(--s3); display: grid; gap: var(--s2); max-width: 62ch; font-size: var(--t-lg); line-height: 1.55; color: var(--ink-2); }
+  .bio p:first-child { color: var(--ink); }
+  .intro__links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
+  .me { margin: var(--s4) 0 0; width: 300px; padding: 12px 12px 16px; background: var(--paper-3); box-shadow: var(--shadow); transform: rotate(-2deg); }
+  .me :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .me figcaption { text-align: center; margin-top: 8px; font-size: 1.4rem; }
+
+  .block { margin-top: var(--s8); }
+  .block h2 { font-size: var(--t-xl); }
+  .block__intro { margin-top: 8px; color: var(--ink-2); }
+
+  .steps { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s3); position: relative; }
+  /* first via to last: the 5th column starts at 80% + ⅘ of a gap */
+  .steps::before { content: ''; position: absolute; left: 10px; width: calc(80% + 0.8 * var(--s3)); top: 9px; height: 2.5px; background: var(--copper); opacity: 0.7; }
+  .steps li { position: relative; padding-top: 36px; }
+  .steps__via { position: absolute; top: 0; left: 0; width: 21px; height: 21px; border-radius: 50%; border: 5px solid var(--copper); background: var(--paper); }
+  .steps h3 { font-size: var(--t-base); margin: 2px 0 6px; }
+  .steps p { color: var(--ink-2); font-size: var(--t-sm); }
+
+  .skills { margin-top: var(--s3); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s4); }
+  .skills h3 { font-size: 1.55rem; font-weight: 600; }
+  .skills ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .intro { grid-template-columns: 1fr; }
+    .me { width: min(70%, 280px); }
+    .steps { grid-template-columns: 1fr; gap: var(--s3); }
+    .steps::before { left: 9px; top: 10px; bottom: 10px; width: 2.5px; height: auto; }
+    .steps li { padding: 0 0 0 40px; }
+  }
+</style>

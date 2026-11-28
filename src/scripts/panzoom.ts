@@ -43,7 +43,8 @@ export function createPanZoom(stage: HTMLElement, content: HTMLElement): PanZoom
 
   let drag: { id: number; sx: number; sy: number; ox: number; oy: number } | null = null;
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    // the zoom buttons live on the stage; let their clicks through
+    if (e.button !== 0 || (e.target as Element).closest('button')) return;
     drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: x, oy: y };
     stage.setPointerCapture(e.pointerId);
   });

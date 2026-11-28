@@ -2,7 +2,54 @@
   "sch": [
     "sch/FOC-driver.svg"
   ],
-  "pcbFront": "pcb-front.svg",
-  "pcbBack": "pcb-back.svg",
-  "exportedAt": "2026-11-28T12:13:58.389Z"
+  "pcb": {
+    "layers": [
+      {
+        "name": "B.Silkscreen",
+        "file": "pcb/FOC-driver-B_Silkscreen.svg",
+        "color": "#e8b2a7"
+      },
+      {
+        "name": "B.Mask",
+        "file": "pcb/FOC-driver-B_Mask.svg",
+        "color": "#02ffee"
+      },
+      {
+        "name": "B.Cu",
+        "file": "pcb/FOC-driver-B_Cu.svg",
+        "color": "#4d7fc4"
+      },
+      {
+        "name": "In2.Cu",
+        "file": "pcb/FOC-driver-In2_Cu.svg",
+        "color": "#ce7d2c"
+      },
+      {
+        "name": "In1.Cu",
+        "file": "pcb/FOC-driver-In1_Cu.svg",
+        "color": "#7fc87f"
+      },
+      {
+        "name": "F.Cu",
+        "file": "pcb/FOC-driver-F_Cu.svg",
+        "color": "#c83434"
+      },
+      {
+        "name": "F.Mask",
+        "file": "pcb/FOC-driver-F_Mask.svg",
+        "color": "#d864ff"
+      },
+      {
+        "name": "F.Silkscreen",
+        "file": "pcb/FOC-driver-F_Silkscreen.svg",
+        "color": "#f2eda1"
+      },
+      {
+        "name": "Edge.Cuts",
+        "file": "pcb/FOC-driver-Edge_Cuts.svg",
+        "color": "#d0d2cd"
+      }
+    ]
+  },
+  "exportedAt": "2026-11-28T12:46:03.835Z"
 }

@@ -1,12 +1,17 @@
 ---
 import '../styles/global.css';
 import { person } from '../config';
+import Background from '../components/Background.astro';
+import EdgeTraces from '../components/EdgeTraces.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
   description?: string;
+  current?: string;
 }
-const { title, description = person.tagline } = Astro.props;
+const { title, description = person.tagline, current } = Astro.props;
 const fullTitle = title ? `${title} | ${person.name}` : `${person.name} | ${person.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -14,12 +19,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0b0d0c" />
+    <meta name="theme-color" content="#f2f4ee" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -28,7 +34,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <slot name="background" />
-    <slot />
+    <Background />
+    <EdgeTraces />
+    <Header current={current} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { initTraces } from '../scripts/traces';
+      initTraces();
+    </script>
   </body>
 </html>
+
+<style>
+  body { position: relative; }
+</style>

@@ -19,7 +19,7 @@ describe('work schema', () => {
     expect(out.kicad?.publishLayouts).toBe(true);
     expect(out.kicad?.ref).toBe('main');
     expect(out.draft).toBe(false);
-    expect(out.media).toEqual([]);
+    expect(out).not.toHaveProperty('media'); // photos come from src/assets/gallery/<slug>/
   });
 
   it('rejects an unknown type', () => {
