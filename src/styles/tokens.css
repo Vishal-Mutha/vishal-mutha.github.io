@@ -1,0 +1,32 @@
+:root {
+  /* Solder mask + copper. One accent only. */
+  --mask: #0b0d0c;
+  --surface: #141716;
+  --surface-2: #1b1f1d;
+  --line: #262b29;
+  --copper: #c8894a;
+  --gold: #d9b36c; /* active / hover only */
+  --silk: #e9e6df;
+  --muted: #8a8f8b;
+
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --font-silk: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 8px grid */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px; --s16: 128px;
+  --max: 1100px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius-pad: 999px;
+  --radius-tile: 6px;
+
+  /* Type scale (perfect fourth) */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-lg: 1.375rem;
+  --t-xl: 1.875rem;
+  --t-2xl: clamp(2.25rem, 5vw, 3.5rem);
+  --t-hero: clamp(2.75rem, 7.5vw, 5.75rem);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

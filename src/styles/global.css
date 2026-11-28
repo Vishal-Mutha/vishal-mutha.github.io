@@ -1,0 +1,76 @@
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background-color: var(--mask);
+  color: var(--silk);
+  font-family: var(--font-body);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+
+:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--copper); color: var(--mask); }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Reference designator: the only place the mono face appears */
+.refdes {
+  font-family: var(--font-silk);
+  font-size: var(--t-xs);
+  color: var(--copper);
+  letter-spacing: 0.02em;
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s1);
+  padding: 12px 20px;
+  border-radius: var(--radius-pad);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--silk);
+  font: 500 var(--t-sm)/1 var(--font-body);
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn--primary { background: var(--copper); border-color: var(--copper); color: var(--mask); }
+.btn--primary:hover { background: var(--gold); border-color: var(--gold); color: var(--mask); }

@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+import { person } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = person.tagline } = Astro.props;
+const fullTitle = title ? `${title} | ${person.name}` : `${person.name} | ${person.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0d0c" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot name="background" />
+    <slot />
+  </body>
+</html>
