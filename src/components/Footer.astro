@@ -1,0 +1,23 @@
+---
+import { person } from '../config';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p class="refdes">Fab notes</p>
+    <ol>
+      <li>Designed, routed and built by {person.name}.</li>
+      <li>Matte black solder mask, copper accents. Static site built with Astro.</li>
+      <li>© {year}. Questions about a board? <a href={`mailto:${person.email}`}>Email me</a>.</li>
+    </ol>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: var(--s6) var(--s8); margin-top: var(--s8); }
+  .footer__inner { display: grid; grid-template-columns: 140px 1fr; gap: var(--s3); }
+  ol { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: var(--t-sm); display: grid; gap: 4px; }
+  ol a { color: var(--silk); }
+  ol a:hover { color: var(--gold); }
+  @media (max-width: 640px) { .footer__inner { grid-template-columns: 1fr; gap: var(--s1); } }
+</style>

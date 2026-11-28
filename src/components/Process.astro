@@ -1,0 +1,66 @@
+---
+const steps = [
+  { name: 'Schematic', text: 'Pick the parts, read the datasheets closely, capture the circuit in KiCad.' },
+  { name: 'Layout', text: 'Route multi-layer boards with power paths, return currents and rework in mind.' },
+  { name: 'Assembly', text: 'Solder and reflow the first boards myself, so I know every joint.' },
+  { name: 'Bring-up', text: 'Power rails first, then each interface on the scope and logic analyzer.' },
+  { name: 'Firmware and AI test', text: 'Write test firmware with AI assistance, so every block is proven before it ships.' },
+];
+---
+<ol class="process">
+  {steps.map((s, i) => (
+    <li>
+      <span class="process__tp" aria-hidden="true"><span class="refdes">TP{i + 1}</span></span>
+      <h3 class="process__name">{s.name}</h3>
+      <p>{s.text}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .process {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--s3);
+    position: relative;
+  }
+  /* the net that joins the test points */
+  .process::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: var(--line);
+  }
+  li { position: relative; }
+  .process__tp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: var(--s3);
+  }
+  .process__tp::before {
+    content: '';
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--mask);
+    border: 3px solid var(--copper);
+    flex: none;
+    position: relative;
+  }
+  .process__tp .refdes { background: var(--mask); padding-right: 6px; position: relative; }
+  h3 { font-size: var(--t-lg); margin-bottom: var(--s1); }
+  p { color: var(--muted); font-size: var(--t-sm); line-height: 1.55; }
+
+  @media (max-width: 899px) {
+    .process { grid-template-columns: 1fr; gap: var(--s4); padding-left: 32px; }
+    .process::before { top: 8px; bottom: 8px; left: 7px; right: auto; width: 2px; height: auto; }
+    .process__tp { position: absolute; left: -32px; top: 2px; margin: 0; }
+    .process__tp .refdes { display: none; }
+  }
+</style>

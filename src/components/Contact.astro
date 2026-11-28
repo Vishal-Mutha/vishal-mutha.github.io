@@ -1,0 +1,75 @@
+---
+import { person } from '../config';
+const pins = [
+  { label: 'Email', value: person.email, href: `mailto:${person.email}` },
+  { label: 'LinkedIn', value: 'vishal-mutha-', href: person.linkedin },
+  { label: 'GitHub', value: 'Vishal-Mutha', href: person.github },
+  { label: 'Résumé', value: 'PDF, 1 page', href: person.resume },
+];
+---
+<div class="contact">
+  <p class="contact__pitch">
+    Building hardware at a startup, or need a board taken from idea to working prototype? I'd like to hear about it.
+  </p>
+  <a class="btn btn--primary contact__cta" href={`mailto:${person.email}`}>Email me</a>
+  <ul class="header" aria-label="Contact links">
+    {pins.map((p, i) => (
+      <li>
+        <a href={p.href} {...(p.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span class="pin" aria-hidden="true">{i + 1}</span>
+          <span class="pin__label">{p.label}</span>
+          <span class="pin__value">{p.value}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .contact__pitch { font-size: var(--t-xl); line-height: 1.3; max-width: 26ch; text-wrap: balance; }
+  .contact__cta { margin-top: var(--s4); }
+  /* a 1x4 pin header */
+  .header {
+    list-style: none;
+    margin: var(--s8) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-tile);
+  }
+  li + li { border-left: 1px solid var(--line); }
+  .header a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    padding: var(--s3);
+    text-decoration: none;
+    min-width: 0;
+  }
+  .pin {
+    grid-row: span 2;
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    border: 2px solid var(--copper);
+    border-radius: 3px;
+    font: 500 var(--t-xs)/1 var(--font-silk);
+    color: var(--copper);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  li:not(:first-child) .pin { border-radius: 50%; }
+  .pin__label { font-weight: 500; }
+  .pin__value { color: var(--muted); font-size: var(--t-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .header a:hover .pin, .header a:focus-visible .pin { background: var(--gold); border-color: var(--gold); color: var(--mask); }
+  .header a:hover .pin__label { color: var(--gold); }
+  @media (max-width: 899px) {
+    .header { grid-template-columns: 1fr 1fr; }
+    li:nth-child(3) { border-left: 0; }
+    li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 480px) {
+    .header { grid-template-columns: 1fr; }
+    li + li { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>

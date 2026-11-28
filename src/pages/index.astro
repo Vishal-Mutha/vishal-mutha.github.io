@@ -6,6 +6,11 @@ import Hero from '../components/Hero.astro';
 import TraceSpine from '../components/TraceSpine.astro';
 import Section from '../components/Section.astro';
 import Belt from '../components/Belt.astro';
+import Process from '../components/Process.astro';
+import Timeline from '../components/Timeline.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
 import { getWork, toBeltItem } from '../lib/work';
 
 const work = await getWork();
@@ -21,13 +26,22 @@ const beltItems = await Promise.all(work.map(toBeltItem));
       <Section id="work" refdes="U1" title="Work" intro="Boards I designed, assembled and brought up, and the places I built them.">
         <Belt items={beltItems} />
       </Section>
-      <Section id="process" refdes="U2" title="How I build a board" />
+      <Section id="process" refdes="U2" title="How I build a board" intro="Every board goes through the same five checkpoints, and I own each one.">
+        <Process />
+      </Section>
       <Section id="kicad" refdes="U3" title="Boards in KiCad" />
-      <Section id="experience" refdes="U4" title="Experience and recognition" />
-      <Section id="about" refdes="U5" title="About" />
-      <Section id="contact" refdes="J1" title="Contact" />
+      <Section id="experience" refdes="U4" title="Experience and recognition">
+        <Timeline entries={work.filter((e) => e.data.type !== 'project')} />
+      </Section>
+      <Section id="about" refdes="U5" title="About">
+        <About />
+      </Section>
+      <Section id="contact" refdes="J1" title="Contact">
+        <Contact />
+      </Section>
     </div>
   </main>
+  <Footer />
 </Base>
 
 <style>

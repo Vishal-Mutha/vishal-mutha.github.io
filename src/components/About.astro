@@ -1,0 +1,36 @@
+---
+import { person, skills } from '../config';
+---
+<div class="about">
+  <div class="about__bio">
+    {person.bio.map((p) => <p>{p}</p>)}
+  </div>
+  <dl class="skills">
+    {skills.map((g) => (
+      <div class="skills__group">
+        <dt>{g.group}</dt>
+        <dd>
+          <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .about { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s8); align-items: start; }
+  .about__bio { display: grid; gap: var(--s3); font-size: var(--t-lg); line-height: 1.55; max-width: 60ch; }
+  .about__bio p + p { color: var(--muted); }
+  .skills { margin: 0; display: grid; gap: var(--s4); }
+  dt { font-size: var(--t-sm); color: var(--copper); margin-bottom: var(--s1); }
+  dd { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  li {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pad);
+    font-size: var(--t-sm);
+    color: var(--silk);
+  }
+  @media (max-width: 899px) { .about { grid-template-columns: 1fr; gap: var(--s6); } }
+</style>
