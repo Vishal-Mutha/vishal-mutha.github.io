@@ -1,0 +1,131 @@
+---
+// Faint silkscreen outlines of real parts, kept to the outer bands of the viewport
+// so the reading column stays clean. Positions come from a seeded PRNG: stable across builds.
+const SYMBOLS = ['r0805', 'ecap', 'ccap', 'soic8', 'qfp32', 'xtal', 'diode', 'inductor'] as const;
+
+function prng(seed: number) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const rand = prng(7507);
+const cols = [0, 1, 4, 5]; // of 6 columns: center band (2,3) stays empty
+const rows = 4;
+type Part = { sym: string; x: number; y: number; size: number; rot: number; delay: number; dur: number };
+const parts: Part[] = [];
+let k = 0;
+for (let r = 0; r < rows; r++) {
+  for (const c of cols) {
+    parts.push({
+      sym: SYMBOLS[k++ % SYMBOLS.length],
+      x: (c + 0.15 + rand() * 0.55) * (100 / 6),
+      y: (r + 0.1 + rand() * 0.6) * (100 / rows),
+      size: 56 + Math.round(rand() * 40),
+      rot: [0, 90, 45, 0, 90][Math.floor(rand() * 5)],
+      delay: -Math.round(rand() * 60),
+      dur: 50 + Math.round(rand() * 30),
+    });
+  }
+}
+---
+<div class="bg" aria-hidden="true">
+  <svg width="0" height="0" class="bg__defs">
+    <defs>
+      <symbol id="sym-r0805" viewBox="0 0 100 100">
+        <rect x="20" y="38" width="60" height="24" rx="2" />
+        <rect x="12" y="36" width="14" height="28" rx="2" />
+        <rect x="74" y="36" width="14" height="28" rx="2" />
+      </symbol>
+      <symbol id="sym-ecap" viewBox="0 0 100 100">
+        <path d="M22 14 H78 V78 L66 86 H34 L22 78 Z" />
+        <circle cx="50" cy="48" r="26" />
+        <path d="M40 30 h8 M44 26 v8" />
+      </symbol>
+      <symbol id="sym-ccap" viewBox="0 0 100 100">
+        <circle cx="50" cy="40" r="20" />
+        <path d="M42 58 V88 M58 58 V88" />
+      </symbol>
+      <symbol id="sym-soic8" viewBox="0 0 100 100">
+        <rect x="28" y="20" width="44" height="60" rx="2" />
+        <circle cx="36" cy="28" r="2.5" />
+        <path d="M28 28 h-12 M28 42 h-12 M28 56 h-12 M28 70 h-12 M72 28 h12 M72 42 h12 M72 56 h12 M72 70 h12" />
+      </symbol>
+      <symbol id="sym-qfp32" viewBox="0 0 100 100">
+        <rect x="26" y="26" width="48" height="48" rx="2" />
+        <circle cx="33" cy="33" r="2" />
+        <path d="M32 26 v-10 M38 26 v-10 M44 26 v-10 M50 26 v-10 M56 26 v-10 M62 26 v-10 M68 26 v-10
+                 M32 74 v10 M38 74 v10 M44 74 v10 M50 74 v10 M56 74 v10 M62 74 v10 M68 74 v10
+                 M26 32 h-10 M26 38 h-10 M26 44 h-10 M26 50 h-10 M26 56 h-10 M26 62 h-10 M26 68 h-10
+                 M74 32 h10 M74 38 h10 M74 44 h10 M74 50 h10 M74 56 h10 M74 62 h10 M74 68 h10" />
+      </symbol>
+      <symbol id="sym-xtal" viewBox="0 0 100 100">
+        <rect x="14" y="34" width="72" height="32" rx="16" />
+        <path d="M36 66 V84 M64 66 V84" />
+      </symbol>
+      <symbol id="sym-diode" viewBox="0 0 100 100">
+        <rect x="22" y="38" width="56" height="24" rx="2" />
+        <path d="M66 38 V62" />
+        <path d="M22 50 H8 M78 50 H92" />
+      </symbol>
+      <symbol id="sym-inductor" viewBox="0 0 100 100">
+        <rect x="20" y="20" width="60" height="60" rx="10" />
+        <circle cx="50" cy="50" r="20" />
+      </symbol>
+    </defs>
+  </svg>
+  <div class="bg__field">
+    {parts.map((p) => (
+      <svg
+        data-part={p.sym}
+        class="part"
+        viewBox="0 0 100 100"
+        style={`left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%;width:${p.size}px;--rot:${p.rot}deg;animation-delay:${p.delay}s;animation-duration:${p.dur}s`}
+      >
+        <use href={`#sym-${p.sym}`} />
+      </svg>
+    ))}
+  </div>
+</div>
+
+<style>
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.055;
+    overflow: hidden;
+  }
+  .bg__defs { position: absolute; }
+  .bg__field {
+    position: absolute;
+    inset: -16px;
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+    transition: transform 1.2s var(--ease);
+  }
+  .part {
+    position: absolute;
+    height: auto;
+    fill: none;
+    stroke: var(--silk);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--rot));
+    animation: drift linear infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: rotate(var(--rot)) translate(0, 0); }
+    to { transform: rotate(var(--rot)) translate(14px, -18px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part { animation: none; }
+    .bg__field { transition: none; transform: none; }
+  }
+</style>
+
+<script>
+  import { initBackground } from '../scripts/background';
+  initBackground();
+</script>

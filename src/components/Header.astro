@@ -1,0 +1,88 @@
+---
+import { person } from '../config';
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#kicad', label: 'Boards' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+];
+const { home = true } = Astro.props as { home?: boolean };
+---
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="mark" href="/">
+      <span class="mark__name">{person.name}</span>
+      <span class="refdes mark__rev">rev A</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a class="pad" href={home ? l.href : `/${l.href}`}>
+              <span class="pad__dot" aria-hidden="true"></span>
+              <span class="pad__trace" aria-hidden="true"></span>
+              <span class="pad__label">{l.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--mask) 82%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    height: 64px;
+  }
+  .mark { display: inline-flex; align-items: baseline; gap: 10px; text-decoration: none; }
+  .mark__name { font-weight: 600; letter-spacing: -0.01em; }
+  .mark__rev { color: var(--muted); }
+
+  ul { display: flex; gap: var(--s3); list-style: none; margin: 0; padding: 0; }
+  .pad {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    padding-block: 8px;
+    transition: color 0.2s var(--ease);
+  }
+  .pad__dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 3px solid var(--copper);
+    background: var(--mask);
+    flex: none;
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .pad__trace {
+    width: 8px; height: 2px;
+    background: var(--copper);
+    opacity: 0.5;
+    transition: width 0.25s var(--ease), background 0.2s var(--ease), opacity 0.2s;
+  }
+  .pad__label { padding-left: 6px; }
+  .pad:hover, .pad:focus-visible { color: var(--silk); }
+  .pad:hover .pad__dot, .pad:focus-visible .pad__dot { border-color: var(--gold); background: var(--gold); }
+  .pad:hover .pad__trace, .pad:focus-visible .pad__trace { width: 14px; background: var(--gold); opacity: 1; }
+
+  @media (max-width: 560px) {
+    .mark__rev { display: none; }
+    ul { gap: var(--s2); }
+    .pad__trace { width: 4px; }
+    .pad__label { padding-left: 4px; }
+  }
+</style>

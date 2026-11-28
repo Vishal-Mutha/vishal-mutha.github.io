@@ -1,0 +1,45 @@
+---
+interface Props {
+  id: string;
+  refdes: string;
+  title: string;
+  intro?: string;
+}
+const { id, refdes, title, intro } = Astro.props;
+---
+<section id={id} class="section" data-via aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="section__head">
+      <span class="via" aria-hidden="true"></span>
+      <span class="refdes section__ref">{refdes}</span>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {intro && <p class="section__intro">{intro}</p>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section { padding-block: var(--s12); scroll-margin-top: 64px; }
+  .section__head { position: relative; margin-bottom: var(--s6); max-width: 62ch; }
+  .section__ref { display: block; margin-bottom: 6px; }
+  h2 { font-size: var(--t-2xl); }
+  .section__intro { margin-top: var(--s2); color: var(--muted); font-size: var(--t-lg); line-height: 1.45; }
+
+  .via {
+    position: absolute;
+    left: -40px;
+    top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    background: var(--mask);
+    transition: border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+  :global(.via--lit) {
+    border-color: var(--copper) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--copper) 18%, transparent);
+  }
+  @media (max-width: 1239px) { .via { left: -30px; } }
+  @media (max-width: 899px) { .via { display: none; } }
+</style>

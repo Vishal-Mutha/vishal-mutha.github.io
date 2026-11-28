@@ -6,7 +6,7 @@ export const GITHUB_USER = 'Vishal-Mutha';
 export const person = {
   name: 'Vishal Mutha',
   role: 'Hardware & embedded engineer',
-  tagline: 'I take boards from schematic to bring-up, and write the firmware that tests them.',
+  tagline: 'I take boards from schematic to bring‑up, and write the firmware that tests them.',
   bio: [
     'Electrical Engineering undergrad at VJTI, Mumbai (2023–2027). I design multi-layer boards in KiCad, assemble and bring them up on the bench, and write the firmware that proves they work.',
     'Most recently I was on the founding team at Eyecandy Robotics, carrying a multi-board electronics stack for a 14-DOF bipedal robot from schematic to a fully untethered robot. I lean on AI tooling to write test firmware faster, so more of my time goes into the hardware itself.',

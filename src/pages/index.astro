@@ -1,6 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
+import Background from '../components/Background.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import TraceSpine from '../components/TraceSpine.astro';
+import Section from '../components/Section.astro';
 ---
 <Base>
-  <main class="wrap"></main>
+  <Background slot="background" />
+  <Header />
+  <main>
+    <Hero />
+    <div class="board">
+      <TraceSpine />
+      <Section id="work" refdes="U1" title="Work" intro="Boards I designed, assembled and brought up, and the places I built them." />
+      <Section id="process" refdes="U2" title="How I build a board" />
+      <Section id="kicad" refdes="U3" title="Boards in KiCad" />
+      <Section id="experience" refdes="U4" title="Experience and recognition" />
+      <Section id="about" refdes="U5" title="About" />
+      <Section id="contact" refdes="J1" title="Contact" />
+    </div>
+  </main>
 </Base>
+
+<style>
+  .board { position: relative; }
+</style>
