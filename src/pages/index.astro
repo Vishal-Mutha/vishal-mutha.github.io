@@ -11,6 +11,7 @@ import Timeline from '../components/Timeline.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import KicadBoards from '../components/KicadBoards.astro';
 import { getWork, toBeltItem } from '../lib/work';
 
 const work = await getWork();
@@ -29,7 +30,9 @@ const beltItems = await Promise.all(work.map(toBeltItem));
       <Section id="process" refdes="U2" title="How I build a board" intro="Every board goes through the same five checkpoints, and I own each one.">
         <Process />
       </Section>
-      <Section id="kicad" refdes="U3" title="Boards in KiCad" />
+      <Section id="kicad" refdes="U3" title="Boards in KiCad" intro="Schematics and layouts exported straight from my KiCad projects. Switch boards, pan around, and open the interactive viewer.">
+        <KicadBoards entries={work} />
+      </Section>
       <Section id="experience" refdes="U4" title="Experience and recognition">
         <Timeline entries={work.filter((e) => e.data.type !== 'project')} />
       </Section>

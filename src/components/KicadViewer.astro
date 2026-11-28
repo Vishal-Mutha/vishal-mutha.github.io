@@ -1,0 +1,177 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import type { KicadCfg } from '../lib/schema';
+import { rawGithubUrl, viewerState, type Manifest } from '../lib/kicad';
+
+interface Props {
+  slug: string;
+  title: string;
+  kicad?: KicadCfg;
+  hidden?: boolean;
+}
+const { slug, title, kicad, hidden = false } = Astro.props;
+
+const manifestPath = path.join(process.cwd(), 'public/kicad', slug, 'manifest.json');
+const manifest: Manifest | null = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
+const state = viewerState(kicad, Boolean(manifest));
+const hasLive = state === 'live' || state === 'snapshot+live';
+const hasSnap = state === 'snapshot' || state === 'snapshot+live';
+
+const rootName = kicad?.schematic?.split('/').pop()?.replace(/\.kicad_sch$/, '') ?? '';
+const views = manifest
+  ? [
+      ...manifest.sch.map((f, i) => {
+        const base = f.replace(/^sch\//, '').replace(/\.svg$/, '');
+        const sheet = base.startsWith(`${rootName}-`) ? base.slice(rootName.length + 1) : base;
+        return { id: `sch-${i}`, label: i === 0 ? 'Schematic' : `Sheet: ${sheet.replace(/_/g, ' ')}`, src: `/kicad/${slug}/${f}`, kind: 'sch' };
+      }),
+      ...(manifest.pcbFront ? [{ id: 'pcb-front', label: 'PCB front', src: `/kicad/${slug}/${manifest.pcbFront}`, kind: 'pcb' }] : []),
+      ...(manifest.pcbBack ? [{ id: 'pcb-back', label: 'PCB back', src: `/kicad/${slug}/${manifest.pcbBack}`, kind: 'pcb' }] : []),
+    ]
+  : [];
+const sources = kicad && hasLive
+  ? [kicad.schematic, ...kicad.sheets, kicad.pcb].filter((p): p is string => Boolean(p)).map((p) => rawGithubUrl(kicad.repo, kicad.ref, p))
+  : [];
+const uid = `kv-${slug}`;
+---
+{state === 'nda' && (
+  <div class="kv kv--nda kv__card" hidden={hidden} data-board={slug}>
+    <span class="refdes">DNP</span>
+    <h3>Design files are private</h3>
+    <p>This work was done under NDA, so the schematics and layouts stay with the company. The write-up above covers what I can share.</p>
+  </div>
+)}
+
+{state === 'unavailable' && (
+  <div class="kv kv--unavailable kv__card" hidden={hidden} data-board={slug}>
+    <span class="refdes">NC</span>
+    <h3>Board files aren't published yet</h3>
+    <p>Schematic and layout views for {title} will appear here soon.</p>
+  </div>
+)}
+
+{(hasSnap || hasLive) && (
+  <div class="kv" data-kv data-board={slug} data-sources={JSON.stringify(sources)} hidden={hidden}>
+    <div class="kv__bar">
+      {hasSnap && (
+        <div class="kv__tabs" role="tablist" aria-label={`${title} views`}>
+          {views.map((v, i) => (
+            <button type="button" role="tab" id={`${uid}-${v.id}-tab`} aria-controls={`${uid}-stage`} aria-selected={i === 0 ? 'true' : 'false'} data-view={v.id}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="kv__tools">
+        {hasSnap && (
+          <>
+            <button type="button" class="kv__icon" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" class="kv__icon" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" class="kv__icon" data-zoom="reset" aria-label="Reset view">⟲</button>
+          </>
+        )}
+        {hasLive && hasSnap && <button type="button" class="kv__live-btn" data-live>Open interactive viewer</button>}
+        <button type="button" class="kv__live-btn" data-back hidden>Back to snapshot</button>
+      </div>
+    </div>
+
+    {hasSnap && (
+      <div class="kv__stage" id={`${uid}-stage`} role="tabpanel" data-stage>
+        <div class="kv__content">
+          {views.map((v, i) => (
+            <img src={v.src} alt={`${title}: ${v.label}`} data-view={v.id} class:list={[`kv__img--${v.kind}`]} hidden={i !== 0} loading="lazy" decoding="async" draggable="false" />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {!hasSnap && (
+      <div class="kv__card kv__start" data-start>
+        <span class="refdes">J0</span>
+        <h3>Explore this board live</h3>
+        <p>Loads the schematic and PCB straight from GitHub in an interactive viewer.</p>
+        <button type="button" class="btn btn--primary" data-live>Open interactive viewer</button>
+      </div>
+    )}
+
+    <div class="kv__live" data-live-host hidden></div>
+    <p class="kv__note" hidden></p>
+    {hasSnap && <p class="kv__hint">Drag to pan. Ctrl + scroll or the buttons to zoom.</p>}
+  </div>
+)}
+
+<style>
+  .kv { --h: min(70vh, 600px); }
+  .kv[hidden] { display: none; }
+  .kv__bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--s2); margin-bottom: 12px;
+  }
+  .kv__tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kv__tabs[hidden] { display: none; }
+  .kv__icon[hidden] { display: none; }
+  .kv__tools { margin-left: auto; }
+  .kv__tabs button, .kv__live-btn, .kv__icon {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font: 500 var(--t-sm)/1 var(--font-body);
+    padding: 8px 14px;
+    border-radius: var(--radius-pad);
+    cursor: pointer;
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .kv__tabs button:hover, .kv__live-btn:hover, .kv__icon:hover { color: var(--silk); border-color: var(--muted); }
+  .kv__tabs button[aria-selected='true'] { color: var(--mask); background: var(--copper); border-color: var(--copper); }
+  .kv__tools { display: flex; gap: 4px; align-items: center; }
+  .kv__icon { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; font-size: 1rem; }
+  .kv__live-btn { margin-left: 8px; color: var(--copper); border-color: color-mix(in srgb, var(--copper) 45%, transparent); }
+  .kv__live-btn[hidden] { display: none; }
+
+  .kv__stage, .kv__live {
+    height: var(--h);
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    overflow: hidden;
+  }
+  .kv__stage { position: relative; cursor: grab; touch-action: none; user-select: none; }
+  .kv__stage:active { cursor: grabbing; }
+  .kv__content { width: 100%; height: 100%; transform-origin: 0 0; }
+  .kv__content img { width: 100%; height: 100%; object-fit: contain; padding: var(--s3); }
+  .kv__content img[hidden] { display: none; }
+  /* KiCad exports schematics on white paper; invert to sit on the dark board */
+  .kv__img--sch { filter: invert(0.92) hue-rotate(180deg); }
+  .kv__live[hidden] { display: none; }
+  .kv__live :global(kicanvas-embed) { display: block; width: 100%; height: 100%; }
+
+  .kv__hint, .kv__note { margin-top: 10px; font-size: var(--t-xs); color: var(--muted); }
+  .kv__note { color: var(--copper); }
+  .kv__note[hidden] { display: none; }
+
+  .kv__card {
+    display: grid; gap: 8px; justify-items: start; align-content: center;
+    min-height: 240px;
+    padding: var(--s6);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+  }
+  .kv__card h3 { font-size: var(--t-lg); }
+  .kv__card p { color: var(--muted); max-width: 52ch; }
+  .kv__card .btn { margin-top: var(--s1); }
+  .kv__card[hidden], .kv__start[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    .kv { --h: 60vh; }
+    .kv__live-btn { margin-left: 0; }
+    .kv__card { padding: var(--s4) var(--s3); }
+  }
+</style>
+
+<script>
+  import { initKicadViewers } from '../scripts/kicad-viewer';
+  initKicadViewers();
+</script>

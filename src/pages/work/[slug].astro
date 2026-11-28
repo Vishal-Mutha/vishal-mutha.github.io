@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Background from '../../components/Background.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import KicadViewer from '../../components/KicadViewer.astro';
 import { getWork, type WorkEntry } from '../../lib/work';
 import { TYPE_LABEL } from '../../lib/belt';
 
@@ -81,7 +82,12 @@ const gallery = d.media;
       </section>
     )}
 
-    {d.kicad && <div class="kicad-slot" data-kicad-slot />}
+    {d.kicad && (
+      <section class="kicad-slot" aria-label="Schematic and PCB">
+        <h2 class="slot__title">Schematic and PCB</h2>
+        <KicadViewer slug={entry.id} title={d.title} kicad={d.kicad} />
+      </section>
+    )}
 
     {(d.links?.repo || d.links?.docs) && (
       <p class="links">
@@ -138,6 +144,7 @@ const gallery = d.media;
   .gallery img, .gallery video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-tile); background: var(--surface); }
 
   .kicad-slot { margin-top: var(--s8); }
+  .slot__title { font-size: var(--t-lg); margin-bottom: var(--s2); }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s6); }
 
   .next { margin-top: var(--s12); border-top: 1px solid var(--line); }

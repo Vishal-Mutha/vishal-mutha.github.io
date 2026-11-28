@@ -21,7 +21,7 @@ export function buildExportCommands({ slug, schematic, pcb }, workDir, outDir) {
   return cmds;
 }
 
-/** @param {{kicad?: {schematic?: string, pcb?: string, publishLayouts?: boolean}}} data */
+/** @param {{kicad?: {repo?: string, schematic?: string, pcb?: string, publishLayouts?: boolean}}} data */
 export function shouldExport(data) {
   const k = data.kicad;
   if (!k || k.publishLayouts === false) return false;

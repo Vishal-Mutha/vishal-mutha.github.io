@@ -11,6 +11,7 @@ kicad:
   repo: KiCad/kicad-source-mirror
   ref: master
   schematic: demos/pic_programmer/pic_programmer.kicad_sch
+  sheets: [demos/pic_programmer/pic_sockets.kicad_sch]
   pcb: demos/pic_programmer/pic_programmer.kicad_pcb
   mode: auto
 ---
