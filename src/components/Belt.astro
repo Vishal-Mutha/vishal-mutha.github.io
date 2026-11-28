@@ -1,0 +1,149 @@
+---
+import { buildBeltRows, tileHTML, type BeltItem } from '../lib/belt';
+
+interface Props { items: BeltItem[] }
+const { items } = Astro.props;
+const { rowA, rowB } = buildBeltRows(items);
+const track = (row: BeltItem[]) => row.map((i) => tileHTML(i)).join('') + row.map((i) => tileHTML(i, true)).join('');
+const counts = {
+  project: items.filter((i) => i.type === 'project').length,
+  experience: items.filter((i) => i.type === 'experience').length,
+  achievement: items.filter((i) => i.type === 'achievement').length,
+};
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'project', label: 'Projects' },
+  { key: 'experience', label: 'Experience' },
+  { key: 'achievement', label: 'Achievements' },
+].filter((f) => f.key === 'all' || counts[f.key as keyof typeof counts] > 0);
+---
+<div class="belt" data-belt>
+  <div class="belt__filters" role="group" aria-label="Filter work">
+    {filters.map((f, i) => (
+      <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
+    ))}
+  </div>
+  <div class="belt__rows">
+    <div class="belt__row" data-row="a"><div class="belt__track" set:html={track(rowA)} /></div>
+    <div class="belt__row belt__row--b" data-row="b"><div class="belt__track" set:html={track(rowB)} /></div>
+    <div class="belt__row belt__row--m" data-row="m"><div class="belt__track" set:html={items.map((i) => tileHTML(i)).join('')} /></div>
+  </div>
+  <script type="application/json" data-belt-items set:html={JSON.stringify(items)} />
+</div>
+
+<style>
+  .belt { --tile-w: 300px; --tile-h: 214px; --gap: 16px; --dur: 70s; }
+  .belt__filters { display: flex; flex-wrap: wrap; gap: var(--s1); margin-bottom: var(--s4); }
+  .chip {
+    padding: 8px 16px;
+    border-radius: var(--radius-pad);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font: 500 var(--t-sm)/1 var(--font-body);
+    cursor: pointer;
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .chip:hover { color: var(--silk); border-color: var(--muted); }
+  .chip[aria-pressed='true'] { color: var(--mask); background: var(--copper); border-color: var(--copper); }
+
+  .belt__rows {
+    /* full bleed out of the content column; the tape covers the trace like a part on the board */
+    position: relative;
+    z-index: 1;
+    margin-inline: calc(50% - 50vw);
+    background: var(--mask);
+    display: grid;
+    gap: var(--s3);
+    overflow: hidden;
+    /* fade the tape in and out at the screen edges */
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .belt__row { overflow: hidden; }
+  .belt__track {
+    display: flex;
+    gap: var(--gap);
+    width: max-content;
+    padding-block: 18px;
+    /* carrier tape: sprocket holes along the top edge */
+    background:
+      radial-gradient(circle at 8px 7px, var(--mask) 2.5px, transparent 3px) 0 0 / 32px 14px repeat-x,
+      linear-gradient(var(--surface), var(--surface)) 0 0 / 100% 14px no-repeat;
+    animation: belt-run var(--dur) linear infinite;
+  }
+  .belt__row--b .belt__track {
+    margin-left: calc((var(--tile-w) + var(--gap)) / -2);
+    animation-duration: calc(var(--dur) * 1.15);
+  }
+  .belt__row:hover .belt__track,
+  .belt__row:focus-within .belt__track { animation-play-state: paused; }
+  @keyframes belt-run {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .belt__row--m { display: none; }
+
+  .belt :global(.tile) {
+    position: relative;
+    flex: none;
+    width: var(--tile-w);
+    height: var(--tile-h);
+    border-radius: var(--radius-tile);
+    overflow: hidden;
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    text-decoration: none;
+    transition: transform 0.35s var(--ease), outline-color 0.25s var(--ease);
+  }
+  .belt :global(.tile__media) { width: 100%; height: 100%; object-fit: cover; }
+  .belt :global(.tile__cap) {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 2px;
+    padding: 28px 14px 12px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--mask) 88%, transparent));
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .belt :global(.tile__type) { font-size: var(--t-xs); color: var(--copper); }
+  .belt :global(.tile__title) { font-size: var(--t-sm); font-weight: 500; color: var(--silk); }
+  .belt :global(.tile:hover),
+  .belt :global(.tile:focus-visible) { transform: translateY(-4px); outline-color: var(--gold); }
+  .belt :global(.tile:hover .tile__cap),
+  .belt :global(.tile:focus-visible .tile__cap) { opacity: 1; transform: none; }
+  @media (hover: none) {
+    .belt :global(.tile__cap) { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .belt__track { animation: none; }
+    .belt__row { overflow-x: auto; }
+    .belt :global([data-copy]) { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .belt { --tile-w: 76vw; --tile-h: 54vw; }
+    .belt__rows { mask-image: none; }
+    .belt__row[data-row='a'], .belt__row[data-row='b'] { display: none; }
+    .belt__row--m {
+      display: block;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      background: var(--mask);
+    }
+    .belt__row--m .belt__track { animation: none; }
+    .belt__row--m :global(.tile) { scroll-snap-align: start; }
+  }
+</style>
+
+<script>
+  import { initBelt } from '../scripts/belt';
+  initBelt();
+</script>

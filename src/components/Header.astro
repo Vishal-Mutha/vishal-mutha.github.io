@@ -47,7 +47,7 @@ const { home = true } = Astro.props as { home?: boolean };
     height: 64px;
   }
   .mark { display: inline-flex; align-items: baseline; gap: 10px; text-decoration: none; }
-  .mark__name { font-weight: 600; letter-spacing: -0.01em; }
+  .mark__name { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
   .mark__rev { color: var(--muted); }
 
   ul { display: flex; gap: var(--s3); list-style: none; margin: 0; padding: 0; }
@@ -81,8 +81,15 @@ const { home = true } = Astro.props as { home?: boolean };
 
   @media (max-width: 560px) {
     .mark__rev { display: none; }
-    ul { gap: var(--s2); }
-    .pad__trace { width: 4px; }
-    .pad__label { padding-left: 4px; }
+    .mark__name { font-size: var(--t-sm); }
+    ul { gap: 12px; }
+    .pad { font-size: 0.875rem; }
+    .pad__dot { width: 10px; height: 10px; border-width: 2.5px; }
+    .pad__trace { display: none; }
+    .pad__label { padding-left: 5px; }
+  }
+  @media (max-width: 440px) {
+    .pad__dot { display: none; }
+    .pad__label { padding-left: 0; }
   }
 </style>

@@ -5,6 +5,11 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import TraceSpine from '../components/TraceSpine.astro';
 import Section from '../components/Section.astro';
+import Belt from '../components/Belt.astro';
+import { getWork, toBeltItem } from '../lib/work';
+
+const work = await getWork();
+const beltItems = await Promise.all(work.map(toBeltItem));
 ---
 <Base>
   <Background slot="background" />
@@ -13,7 +18,9 @@ import Section from '../components/Section.astro';
     <Hero />
     <div class="board">
       <TraceSpine />
-      <Section id="work" refdes="U1" title="Work" intro="Boards I designed, assembled and brought up, and the places I built them." />
+      <Section id="work" refdes="U1" title="Work" intro="Boards I designed, assembled and brought up, and the places I built them.">
+        <Belt items={beltItems} />
+      </Section>
       <Section id="process" refdes="U2" title="How I build a board" />
       <Section id="kicad" refdes="U3" title="Boards in KiCad" />
       <Section id="experience" refdes="U4" title="Experience and recognition" />

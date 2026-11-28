@@ -41,7 +41,7 @@ export function makeWorkSchema<I extends z.ZodType>(image: () => I) {
         firmware: z.string().optional(),
       })
       .optional(),
-    links: z.object({ repo: z.string().url().optional(), docs: z.string().url().optional() }).optional(),
+    links: z.object({ repo: z.url().optional(), docs: z.url().optional() }).optional(),
     kicad: kicadSchema.optional(),
   });
 }
