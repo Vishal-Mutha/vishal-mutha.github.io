@@ -6,9 +6,12 @@ export type WorkEntry = CollectionEntry<'work'>;
 
 const TYPE_RANK = { project: 0, experience: 1, achievement: 2 } as const;
 
+// Drafts (unfinished entries and the viewer test fixture) only appear in builds made with SHOW_DRAFTS=1.
+const SHOW_DRAFTS = process.env.SHOW_DRAFTS === '1';
+
 /** Published entries: featured first, then by `order`, then newest. */
 export async function getWork(): Promise<WorkEntry[]> {
-  const all = await getCollection('work', (e) => !e.data.draft);
+  const all = await getCollection('work', (e) => SHOW_DRAFTS || !e.data.draft);
   return all.sort(
     (a, b) =>
       Number(b.data.featured) - Number(a.data.featured) ||

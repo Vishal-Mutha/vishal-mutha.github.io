@@ -1,0 +1,9 @@
+{
+  "sch": [
+    "sch/pic_programmer.svg",
+    "sch/pic_programmer-pic_sockets.svg"
+  ],
+  "pcbFront": "pcb-front.svg",
+  "pcbBack": "pcb-back.svg",
+  "exportedAt": "2026-11-28T12:02:03.721Z"
+}
