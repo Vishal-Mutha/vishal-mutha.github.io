@@ -78,3 +78,17 @@ test('home lists boards with snapshots and switches between them', async ({ page
   await expect(section.locator('.kv').first()).toBeVisible();
   await expect(section.getByLabel('Board', { exact: true })).toBeVisible();
 });
+
+test.describe('touch', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('the board view lets the page scroll until you zoom in', async ({ page }) => {
+    await page.goto(FIXTURE);
+    const viewer = page.locator('.kv').first();
+    const stage = viewer.locator('.kv__stage');
+    expect(await stage.evaluate((el) => getComputedStyle(el).touchAction)).toBe('pan-y');
+    await viewer.getByRole('button', { name: 'Zoom in' }).click();
+    expect(await stage.evaluate((el) => getComputedStyle(el).touchAction)).toBe('none');
+    await viewer.getByRole('button', { name: 'Reset view' }).click();
+    expect(await stage.evaluate((el) => getComputedStyle(el).touchAction)).toBe('pan-y');
+  });
+});

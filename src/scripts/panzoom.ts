@@ -11,6 +11,8 @@ export function createPanZoom(stage: HTMLElement, content: HTMLElement): PanZoom
 
   const apply = () => {
     content.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    // at 1x let a vertical swipe scroll the page; once zoomed, drags pan the board
+    stage.style.touchAction = s > 1 ? 'none' : 'pan-y';
   };
   const clamp = () => {
     const w = stage.clientWidth;

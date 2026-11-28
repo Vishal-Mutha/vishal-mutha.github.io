@@ -44,7 +44,9 @@ test('filtering to experience keeps both rows full and only shows experience', a
   for (const row of ['a', 'b']) {
     const types = await page.locator(`[data-row="${row}"] [data-tile]`).evaluateAll((ts) => ts.map((t) => t.getAttribute('data-type')));
     expect(new Set(types)).toEqual(new Set(['experience']));
-    expect(await page.locator(`[data-row="${row}"] [data-tile]:not([data-copy])`).count()).toBeGreaterThanOrEqual(8);
+    // rows stay full (padding repeats are hidden copies, not extra real tiles)
+    expect(await page.locator(`[data-row="${row}"] [data-tile]`).count()).toBeGreaterThanOrEqual(24);
+    expect(await page.locator(`[data-row="${row}"] [data-tile]:not([data-copy])`).count()).toBe(1);
   }
 });
 
@@ -65,5 +67,46 @@ test.describe('reduced motion', () => {
     await page.goto('/');
     const n = await page.evaluate(() => document.getAnimations().filter((a) => ((a.effect as KeyframeEffect)?.target as Element)?.closest?.('[data-belt]')).length);
     expect(n).toBe(0);
+  });
+});
+
+test.describe('final review fixes', () => {
+  test.describe('reduced motion with a small filter', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('padding repeats are hidden and not focusable', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Experience' }).click();
+      expect(await page.locator('[data-row="a"] [data-tile]:visible').count()).toBe(1);
+      expect(await page.locator('[data-row="b"] [data-tile]:visible').count()).toBe(1);
+      const focusable = await page.locator('[data-row="a"] [data-tile]:not([tabindex="-1"]), [data-row="b"] [data-tile]:not([tabindex="-1"])').count();
+      expect(focusable).toBe(2);
+    });
+  });
+
+  test.describe('very wide screen', () => {
+    test.use({ viewport: { width: 2560, height: 1200 } });
+    test('each loop period covers the whole viewport, even with a 2-item filter', async ({ page }) => {
+      await page.goto('/');
+      for (const filter of ['All', 'Experience']) {
+        await page.getByRole('button', { name: filter, exact: true }).click();
+        for (const row of ['a', 'b']) {
+          const ok = await page.locator(`[data-row="${row}"] .belt__track`).evaluate((t) => {
+            const offset = -parseFloat(getComputedStyle(t).marginLeft) || 0;
+            return t.scrollWidth / 2 - offset >= innerWidth;
+          });
+          expect(ok, `${filter} row ${row}`).toBe(true);
+        }
+      }
+    });
+  });
+
+  test('the loop period is a whole number of tiles, so the seam does not jump', async ({ page }) => {
+    await page.goto('/');
+    const r = await page.locator('[data-row="a"] .belt__track').evaluate((t) => {
+      const tiles = t.querySelectorAll('[data-tile]');
+      const pitch = tiles[1].getBoundingClientRect().left - tiles[0].getBoundingClientRect().left;
+      return { half: t.getBoundingClientRect().width / 2, period: (tiles.length / 2) * pitch };
+    });
+    expect(Math.abs(r.half - r.period)).toBeLessThan(1);
   });
 });

@@ -1,4 +1,4 @@
-import { buildBeltRows, tileHTML, type BeltItem } from '../lib/belt';
+import { buildBeltRows, tileHTML, trackHTML, type BeltItem } from '../lib/belt';
 
 /** Filter chips rebuild both rows; videos only play while on screen. */
 export function initBelt(): void {
@@ -22,11 +22,10 @@ export function initBelt(): void {
 
   function render(filter: string) {
     const list = filter === 'all' ? items : items.filter((i) => i.type === filter);
-    const { rowA, rowB } = buildBeltRows(list);
-    const html = (row: BeltItem[]) => row.map((i) => tileHTML(i)).join('') + row.map((i) => tileHTML(i, true)).join('');
+    const { rowA, rowB, uniqueA, uniqueB } = buildBeltRows(list);
     io.disconnect();
-    trackOf('a').innerHTML = html(rowA);
-    trackOf('b').innerHTML = html(rowB);
+    trackOf('a').innerHTML = trackHTML(rowA, uniqueA);
+    trackOf('b').innerHTML = trackHTML(rowB, uniqueB);
     trackOf('m').innerHTML = list.map((i) => tileHTML(i)).join('');
     watchVideos();
   }

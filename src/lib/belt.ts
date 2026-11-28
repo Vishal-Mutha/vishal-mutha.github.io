@@ -13,12 +13,19 @@ function padCyclic<T>(row: T[], min: number): T[] {
   return out;
 }
 
-/** Alternate items into two rows, then repeat each row until it has at least `minPerRow` tiles. */
-export function buildBeltRows(items: BeltItem[], minPerRow = 8): { rowA: BeltItem[]; rowB: BeltItem[] } {
-  if (items.length === 0) return { rowA: [], rowB: [] };
+/**
+ * Alternate items into two rows, then repeat each row until it has at least `minPerRow` tiles.
+ * 12 tiles × 316px covers a 2560px-wide screen plus row B's half-tile offset.
+ * `uniqueA`/`uniqueB` say how many leading tiles are real; the rest are padding repeats.
+ */
+export function buildBeltRows(
+  items: BeltItem[],
+  minPerRow = 12,
+): { rowA: BeltItem[]; rowB: BeltItem[]; uniqueA: number; uniqueB: number } {
+  if (items.length === 0) return { rowA: [], rowB: [], uniqueA: 0, uniqueB: 0 };
   const a = items.filter((_, i) => i % 2 === 0);
   const b = items.length === 1 ? a : items.filter((_, i) => i % 2 === 1);
-  return { rowA: padCyclic(a, minPerRow), rowB: padCyclic(b, minPerRow) };
+  return { rowA: padCyclic(a, minPerRow), rowB: padCyclic(b, minPerRow), uniqueA: a.length, uniqueB: b.length };
 }
 
 export const TYPE_LABEL: Record<string, string> = {
@@ -41,4 +48,9 @@ export function tileHTML(item: BeltItem, copy = false): string {
   return `<a class="tile" href="/work/${esc(item.slug)}/" data-tile data-type="${esc(item.type)}"${hidden}>${media}<span class="tile__cap"><span class="tile__type">${
     TYPE_LABEL[item.type] ?? item.type
   }</span><span class="tile__title">${esc(item.title)}</span></span></a>`;
+}
+
+/** A belt track: the padded row, then a duplicate for the seamless loop. Only the first `unique` tiles are real. */
+export function trackHTML(row: BeltItem[], unique: number): string {
+  return row.map((item, i) => tileHTML(item, i >= unique)).join('') + row.map((item) => tileHTML(item, true)).join('');
 }

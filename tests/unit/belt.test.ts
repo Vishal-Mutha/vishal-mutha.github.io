@@ -29,6 +29,20 @@ describe('buildBeltRows', () => {
   });
 
   it('returns empty rows for no items', () => {
-    expect(buildBeltRows([], 8)).toEqual({ rowA: [], rowB: [] });
+    expect(buildBeltRows([], 8)).toEqual({ rowA: [], rowB: [], uniqueA: 0, uniqueB: 0 });
+  });
+});
+
+import { trackHTML } from '../../src/lib/belt';
+describe('trackHTML', () => {
+  it('marks padding repeats and the loop duplicate as hidden copies', () => {
+    const { rowA, uniqueA } = buildBeltRows(mk(2), 12);
+    const html = trackHTML(rowA, uniqueA);
+    const tiles = html.match(/<a [^>]*data-tile[^>]*>/g)!;
+    expect(tiles.length).toBe(24);
+    expect(tiles.filter((t) => !t.includes('data-copy')).length).toBe(1);
+  });
+  it('defaults to 12 tiles per row so wide screens never run out', () => {
+    expect(buildBeltRows(mk(2)).rowA.length).toBe(12);
   });
 });

@@ -1,10 +1,9 @@
 ---
-import { buildBeltRows, tileHTML, type BeltItem } from '../lib/belt';
+import { buildBeltRows, tileHTML, trackHTML, type BeltItem } from '../lib/belt';
 
 interface Props { items: BeltItem[] }
 const { items } = Astro.props;
-const { rowA, rowB } = buildBeltRows(items);
-const track = (row: BeltItem[]) => row.map((i) => tileHTML(i)).join('') + row.map((i) => tileHTML(i, true)).join('');
+const { rowA, rowB, uniqueA, uniqueB } = buildBeltRows(items);
 const counts = {
   project: items.filter((i) => i.type === 'project').length,
   experience: items.filter((i) => i.type === 'experience').length,
@@ -24,8 +23,8 @@ const filters = [
     ))}
   </div>
   <div class="belt__rows">
-    <div class="belt__row" data-row="a"><div class="belt__track" set:html={track(rowA)} /></div>
-    <div class="belt__row belt__row--b" data-row="b"><div class="belt__track" set:html={track(rowB)} /></div>
+    <div class="belt__row" data-row="a"><div class="belt__track" set:html={trackHTML(rowA, uniqueA)} /></div>
+    <div class="belt__row belt__row--b" data-row="b"><div class="belt__track" set:html={trackHTML(rowB, uniqueB)} /></div>
     <div class="belt__row belt__row--m" data-row="m"><div class="belt__track" set:html={items.map((i) => tileHTML(i)).join('')} /></div>
   </div>
   <script type="application/json" data-belt-items set:html={JSON.stringify(items)} />
@@ -65,6 +64,8 @@ const filters = [
     gap: var(--gap);
     width: max-content;
     padding-block: 18px;
+    /* trailing gap makes the track exactly two periods, so -50% lands on a tile edge */
+    padding-inline-end: var(--gap);
     /* carrier tape: sprocket holes along the top edge */
     background:
       radial-gradient(circle at 8px 7px, var(--mask) 2.5px, transparent 3px) 0 0 / 32px 14px repeat-x,
