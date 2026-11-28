@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Background from '../components/Background.astro';
+import Header from '../components/Header.astro';
+---
+<Base title="Page not found">
+  <Background slot="background" />
+  <Header home={false} />
+  <main class="wrap nf">
+    <p class="refdes">Open circuit</p>
+    <h1>This page doesn't exist.</h1>
+    <p>The link may be old, or the page may have moved.</p>
+    <a class="btn btn--primary" href="/">Back to the homepage</a>
+  </main>
+</Base>
+
+<style>
+  .nf { padding-block: var(--s16); display: grid; gap: var(--s3); justify-items: start; }
+  h1 { font-size: var(--t-2xl); }
+  p:not(.refdes) { color: var(--muted); }
+</style>
