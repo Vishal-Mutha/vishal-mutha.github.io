@@ -42,6 +42,7 @@ function initViewer(root: HTMLElement): void {
   const content = root.querySelector<HTMLElement>('.kv__content');
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const tablist = root.querySelector<HTMLElement>('[role="tablist"]');
+  const hint = root.querySelector<HTMLElement>('.kv__hint');
   const liveHost = root.querySelector<HTMLElement>('[data-live-host]')!;
   const note = root.querySelector<HTMLElement>('.kv__note')!;
   const start = root.querySelector<HTMLElement>('[data-start]');
@@ -74,6 +75,7 @@ function initViewer(root: HTMLElement): void {
     if (stage) {
       stage.hidden = false;
       if (tablist) tablist.hidden = false;
+      if (hint) hint.hidden = false;
       zoomButtons.forEach((z) => (z.hidden = false));
       liveButtons.forEach((b) => (b.hidden = false));
     } else {
@@ -99,6 +101,7 @@ function initViewer(root: HTMLElement): void {
     if (stage) {
       stage.hidden = true;
       if (tablist) tablist.hidden = true;
+      if (hint) hint.hidden = true;
       zoomButtons.forEach((z) => (z.hidden = true));
       back.hidden = false;
     }

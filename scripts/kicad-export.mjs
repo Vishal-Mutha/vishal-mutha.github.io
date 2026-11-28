@@ -73,6 +73,7 @@ for (const { slug, data } of entries) {
     continue;
   }
   if (!shouldExport(data)) continue;
+  if (data.draft && !only) continue; // drafts (e.g. the test fixture) only with --only
 
   const k = data.kicad;
   let src = from ? path.resolve(from) : null;

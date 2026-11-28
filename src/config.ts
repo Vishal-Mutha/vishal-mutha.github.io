@@ -26,4 +26,11 @@ export const skills: { group: string; items: string[] }[] = [
 ];
 
 // Repos shown in the GitHub section, in this order. Fill with repo names.
-export const featuredRepos: string[] = [];
+export const featuredRepos: string[] = [
+  'ESP32-S3-FOC-for-BLDC',
+  'dwm3001cdk_rtls_firmware',
+  'MARIO_without_ROS',
+  'GC9D01-Python-Driver',
+  'Wall-E-Simplified',
+  'ch340-ubuntu-22.04-fix',
+];

@@ -1,0 +1,42 @@
+---
+import type { RepoCard } from '../lib/github';
+import { person } from '../config';
+interface Props { repos: RepoCard[] }
+const { repos } = Astro.props;
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<ul class="repos">
+  {repos.map((r) => (
+    <li>
+      <a href={r.url} target="_blank" rel="noopener">
+        <span class="repos__name">{r.name}</span>
+        {r.description && <span class="repos__desc">{r.description}</span>}
+        <span class="repos__meta">
+          {r.language && <span>{r.language}</span>}
+          {typeof r.stars === 'number' && r.stars > 0 && <span>{r.stars} {r.stars === 1 ? 'star' : 'stars'}</span>}
+          {r.updated && <span>Updated {fmt(r.updated)}</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<a class="repos__all" href={person.github} target="_blank" rel="noopener">All repositories on GitHub</a>
+
+<style>
+  .repos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s2); }
+  a:not(.repos__all) {
+    display: grid; gap: 8px; align-content: start; height: 100%;
+    padding: var(--s3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease);
+  }
+  a:not(.repos__all):hover { border-color: var(--gold); }
+  .repos__name { font-family: var(--font-silk); font-size: var(--t-sm); color: var(--copper); }
+  .repos__desc { color: var(--silk); font-size: var(--t-sm); }
+  .repos__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: var(--t-xs); }
+  .repos__all { display: inline-block; margin-top: var(--s3); color: var(--copper); font-size: var(--t-sm); }
+  .repos__all:hover { color: var(--gold); }
+</style>

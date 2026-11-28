@@ -12,10 +12,14 @@ import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import KicadBoards from '../components/KicadBoards.astro';
+import GithubRepos from '../components/GithubRepos.astro';
+import { fetchRepoCards } from '../lib/github';
+import { GITHUB_USER, featuredRepos } from '../config';
 import { getWork, toBeltItem } from '../lib/work';
 
 const work = await getWork();
 const beltItems = await Promise.all(work.map(toBeltItem));
+const repos = await fetchRepoCards(GITHUB_USER, featuredRepos);
 ---
 <Base>
   <Background slot="background" />
@@ -39,6 +43,11 @@ const beltItems = await Promise.all(work.map(toBeltItem));
       <Section id="about" refdes="U5" title="About">
         <About />
       </Section>
+      {repos.length > 0 && (
+        <Section id="github" refdes="U6" title="On GitHub" intro="Firmware, tools and hardware repos I keep public.">
+          <GithubRepos repos={repos} />
+        </Section>
+      )}
       <Section id="contact" refdes="J1" title="Contact">
         <Contact />
       </Section>

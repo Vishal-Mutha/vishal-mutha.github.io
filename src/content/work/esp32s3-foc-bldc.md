@@ -12,8 +12,12 @@ stages:
   pcb: Four layers. Full power path with reverse-polarity protection, bootstrapped high-side gate drive and a 12 V to 3.3 V synchronous buck rail.
   bringup: RC snubbing and gate-resistor tuning to tame switch-node ringing.
   firmware: Boards daisy-chain into a distributed system, with per-motor boards coordinated over a shared half-duplex RS-485 bus.
+links:
+  repo: https://github.com/Vishal-Mutha/ESP32-S3-FOC-for-BLDC
 kicad:
-  repo: Vishal-Mutha/TODO-foc-repo
-  pcb: TODO/path.kicad_pcb
+  repo: Vishal-Mutha/ESP32-S3-FOC-for-BLDC
+  ref: main
+  schematic: FOC-driver.kicad_sch
+  pcb: FOC-driver.kicad_pcb
   mode: auto
 ---

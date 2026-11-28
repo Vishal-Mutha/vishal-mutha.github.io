@@ -12,9 +12,12 @@ stages:
   schematic: Onboard ESP32 module with CH340 USB-to-TTL for flashing and debugging over USB, plus 3S battery operation with onboard charging.
   pcb: Compact 9 cm × 9 cm board with a 74HC595 LED matrix, OLED, MPU-6050 IMU, TB6612FNG motor driver, MP1584 buck converter and servo breakouts for the MARIO manipulator.
   assembly: 80+ boards fabricated and deployed for technical workshops.
+links:
+  repo: https://github.com/Vishal-Mutha/sra-board-hardware-design
 kicad:
-  repo: Vishal-Mutha/TODO-sra-board-repo
-  schematic: TODO/path.kicad_sch
-  pcb: TODO/path.kicad_pcb
+  repo: Vishal-Mutha/sra-board-hardware-design
+  ref: master
+  schematic: sra_dev_board_2026/sra_dev_board_2026.kicad_sch
+  pcb: sra_dev_board_2026/sra_dev_board_2026.kicad_pcb
   mode: auto
 ---

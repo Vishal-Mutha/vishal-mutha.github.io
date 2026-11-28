@@ -10,4 +10,6 @@ order: 5
 stages:
   schematic: Circuit validated through prototyping and hardware testing on perf board.
   firmware: ESP-IDF firmware on an ESP32-WROOM-32E reading TCRT-5000 and VL53L0X sensors, with a closed-loop PID controller for stable wall-centred motion.
+links:
+  repo: https://github.com/Vishal-Mutha/Micromouse
 ---
