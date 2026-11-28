@@ -53,10 +53,11 @@ test('when GitHub fails, the interactive viewer falls back to the snapshot', asy
 
 test('a board without published files never shows an empty box', async ({ page }) => {
   await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404, body: 'nope' }));
-  await page.goto('/work/esp32s3-foc-bldc/');
+  await page.goto('/work/fixture-live-only/');
   const viewer = page.locator('.kv').first();
   await viewer.getByRole('button', { name: 'Open interactive viewer' }).click();
   await expect(viewer.locator('.kv--unavailable, .kv__unavailable')).toBeVisible({ timeout: 15_000 });
+  expect(await viewer.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(150);
 });
 
 test('interactive viewer renders the board when the files load', async ({ page }) => {
