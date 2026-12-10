@@ -3,9 +3,9 @@
 // content sat on top of it. Only shown where there's margin to spare.
 import { routeBus } from '../lib/trace';
 const H = 1200;
-const W = 150;
+const W = 56; // narrow enough to sit in the side gutter
 const left = routeBus({ seed: 11, width: H, height: W, tracks: 4, pitch: 9 });
-const right = routeBus({ seed: 29, width: H, height: W, tracks: 3, pitch: 9 });
+const right = routeBus({ seed: 29, width: H, height: W, tracks: 2, pitch: 9 });
 ---
 <div class="edges" aria-hidden="true">
   <svg class="edge edge--left" viewBox={`0 0 ${W} ${H}`} data-trace>
@@ -25,11 +25,12 @@ const right = routeBus({ seed: 29, width: H, height: W, tracks: 3, pitch: 9 });
 <style>
   .edges { position: absolute; inset: 0 0 auto 0; height: 1200px; pointer-events: none; z-index: -1; display: none; }
   .edge {
-    position: absolute; top: 0; width: 150px; height: 1200px;
+    position: absolute; top: 0; width: 56px; height: 1200px;
     mask-image: linear-gradient(#000 55%, transparent);
   }
-  .edge--left { left: calc((100% - var(--max)) / 4 - 75px); /* centred in the margin */ }
-  .edge--right { right: calc((100% - var(--max)) / 4 - 75px); transform: scaleX(-1); }
+  /* centred in the space beside the content */
+  .edge--left { left: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 28px); }
+  .edge--right { right: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 28px); transform: scaleX(-1); }
   path { fill: none; stroke: var(--trace); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
   circle { fill: var(--paper); stroke: var(--trace); stroke-width: 2.2; opacity: 0; transition: opacity 0.5s 1.8s; }
   .is-drawn path { stroke-dashoffset: 0; }
@@ -38,5 +39,6 @@ const right = routeBus({ seed: 29, width: H, height: W, tracks: 3, pitch: 9 });
     path { stroke-dashoffset: 0; transition: none; }
     circle { opacity: 1; transition: none; }
   }
+  /* needs a gutter of ~70px */
   @media (min-width: 1400px) { .edges { display: block; } }
 </style>

@@ -23,9 +23,9 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 
 <a class="repos__all" href={person.github} target="_blank" rel="noopener">All repositories on GitHub</a>
 
 <style>
-  .repos { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s2); }
+  .repos { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; gap: var(--s2); }
   a:not(.repos__all) {
-    display: grid; gap: 6px; align-content: start; height: 100%;
+    display: grid; gap: 6px; align-content: start;
     padding: 18px 20px;
     border: 1.5px solid var(--line);
     border-radius: var(--radius);

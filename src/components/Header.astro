@@ -38,7 +38,7 @@ const { current } = Astro.props;
     backdrop-filter: blur(8px);
     border-bottom: 1.5px solid var(--line);
   }
-  .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 68px; }
+  .site-header__inner { max-width: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 68px; }
   .mark { display: inline-flex; align-items: center; text-decoration: none; }
   .mark__name { font-weight: 700; font-size: var(--t-lg); letter-spacing: -0.02em; white-space: nowrap; }
   .mark:hover .mark__name { color: var(--copper-hi); }
