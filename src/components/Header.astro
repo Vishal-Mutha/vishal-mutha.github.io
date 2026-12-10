@@ -44,7 +44,7 @@ const { current } = Astro.props;
   .mark:hover .mark__name { color: var(--copper-hi); }
 
   .menu__toggle { display: none; }
-  .menu__list { --pad-w: 84px; --pad-gap: 4px; display: flex; align-items: center; gap: var(--pad-gap); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
+  .menu__list { --pad-w: 104px; --pad-gap: 6px; display: flex; align-items: center; gap: var(--pad-gap); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
   /* labels sit above their pads; one copper trace runs along the pads underneath */
   .menu__list > li:not(.menu__cta) { position: relative; width: var(--pad-w); }
   .menu__list > li:not(.menu__cta):not(:nth-last-child(2))::after {
@@ -62,7 +62,7 @@ const { current } = Astro.props;
     border-radius: var(--pill);
     color: var(--ink-2);
     font-weight: 600;
-    font-size: var(--t-sm);
+    font-size: var(--t-base);
     text-decoration: none;
     transition: color 0.15s;
   }
@@ -76,7 +76,7 @@ const { current } = Astro.props;
   .pad:hover .pad__dot { transform: scale(1.2); }
   .pad[aria-current='page'] { color: var(--ink); }
   .pad[aria-current='page'] .pad__dot { background: var(--copper); }
-  .menu__cta { margin-left: 12px; }
+  .menu__cta { margin-left: 28px; }
   .menu__cta .btn { padding: 10px 18px; }
 
   @media (max-width: 760px) {
