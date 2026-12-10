@@ -121,7 +121,7 @@ const doors = [
   .doors { position: relative; margin-top: var(--s12); }
   /* from the first pad to the last: the 4th column starts at 75% + ¾ of a gap */
   .doors__trace { position: absolute; left: 10px; top: 0; width: calc(75% + 0.75 * var(--s3)); height: 40px; overflow: visible; z-index: -1; }
-  .doors__trace path { fill: none; stroke: var(--copper); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease); }
+  .doors__trace path { fill: none; stroke: var(--trace); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease); }
   .doors__trace:global(.is-drawn) path { stroke-dashoffset: 0; }
   .doors__grid { position: relative; isolation: isolate; }
   .doors__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); position: relative; }

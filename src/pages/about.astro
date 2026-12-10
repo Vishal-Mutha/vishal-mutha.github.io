@@ -92,7 +92,7 @@ const steps = [
 
   .steps { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s3); position: relative; }
   /* first via to last: the 5th column starts at 80% + ⅘ of a gap */
-  .steps::before { content: ''; position: absolute; left: 10px; width: calc(80% + 0.8 * var(--s3)); top: 9px; height: 2.5px; background: var(--copper); opacity: 0.7; }
+  .steps::before { content: ''; position: absolute; left: 10px; width: calc(80% + 0.8 * var(--s3)); top: 9px; height: 2.5px; background: var(--trace); }
   .steps li { position: relative; padding-top: 36px; }
   .steps__via { position: absolute; top: 0; left: 0; width: 21px; height: 21px; border-radius: 50%; border: 5px solid var(--copper); background: var(--paper); }
   .steps h3 { font-size: var(--t-base); margin: 2px 0 6px; }

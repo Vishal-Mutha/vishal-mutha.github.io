@@ -134,7 +134,7 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
   /* the copper trace that strings the test points together */
   .log__list::before {
     content: ''; position: absolute; left: 9px; top: 12px; bottom: 12px;
-    width: 2.5px; background: var(--copper); opacity: 0.7;
+    width: 2.5px; background: var(--trace);
   }
   .log__step { position: relative; display: grid; grid-template-columns: 180px 1fr; gap: 4px 24px; padding: 0 0 var(--s4) 40px; }
   .log__via {

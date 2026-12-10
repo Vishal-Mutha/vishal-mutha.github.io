@@ -1,23 +1,26 @@
 :root {
-  /* Night-shift blueprint: deep navy board, warm-white ink, copper traces.
+  /* Matte black solder mask. The page is the board:
+     --paper is the mask, --ink the silkscreen, --trace copper under the mask (decoration),
+     --copper exposed copper (pads, vias and anything you can click).
      Token names are from the paper version: --paper is the page, --paper-2/3 raised surfaces. */
-  --paper: #0c1424;
-  --paper-2: #1a2842;      /* media wells, tags, hover */
-  --paper-3: #131f35;      /* cards, buttons, panels */
-  --sheet: #f1ece2;        /* real paper on the desk: photo prints, schematic sheets */
-  --grid: rgba(150, 180, 230, 0.05);
-  --grid-major: rgba(150, 180, 230, 0.09);
-  --line: #26354f;
-  --edge: #3a4d70;         /* button edges and their offset shadow */
-  --ink: #ece6dc;          /* warm white */
-  --ink-2: #b3bccb;        /* secondary text */
-  --ink-3: #8a95a8;        /* tertiary, dates */
-  --copper: #d27a3f;
-  --copper-hi: #eba06b;    /* copper text, hover */
+  --paper: #131211;
+  --paper-2: #201e1b;      /* media wells, tags, hover */
+  --paper-3: #1a1917;      /* cards, buttons, panels */
+  --sheet: #efeae0;        /* real paper on the desk: photo prints, schematic sheets */
+  --dot: rgba(236, 232, 225, 0.11);  /* KiCad-style dot grid */
+  --line: #2c2a26;
+  --edge: #45413a;         /* button edges and their offset shadow */
+  --ink: #ece8e1;          /* silkscreen white */
+  --ink-2: #b5b0a7;        /* secondary text */
+  --ink-3: #8d887f;        /* tertiary, dates */
+  --pencil: #cdbfa8;       /* handwritten margin notes */
+  --copper: #cc8550;       /* exposed copper */
+  --copper-hi: #e4a477;    /* hover */
   --copper-ink: #8c4519;   /* copper on the light sheet, and the copper button's edge */
-  --copper-soft: rgba(210, 122, 63, 0.18);
+  --trace: #5a3d29;        /* copper seen through black mask */
+  --copper-soft: rgba(204, 133, 80, 0.16);
   --highlight: #f4e17c;    /* highlighter pen, used sparingly */
-  --screen: #070c17;       /* the darker well the renders and PCB viewer sit in */
+  --screen: #0b0b0a;       /* the darker well the renders and PCB viewer sit in */
 
   --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

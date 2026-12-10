@@ -10,10 +10,10 @@ const PAGES = [
   { path: '/contact/', nav: 'say hi' },
 ];
 
-test('pages use the navy theme', async ({ page }) => {
+test('pages use the matte-black theme', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Vishal Mutha/);
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(12, 20, 36)');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(19, 18, 17)');
 });
 
 for (const { path, nav } of PAGES) {

@@ -8,8 +8,11 @@ const { current } = Astro.props;
 <header class="site-header">
   <div class="wrap site-header__inner">
     <a class="mark" href="/" aria-label={`${person.name}, home`}>
-      <svg class="mark__pad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></svg>
-      <span class="mark__name">{person.name}</span>
+      <!-- my name as the marking on an IC package: pin-1 dot, legs along the top and bottom -->
+      <span class="mark__ic">
+        <span class="mark__pin1" aria-hidden="true"></span>
+        <span class="mark__name">{person.name}</span>
+      </span>
     </a>
 
     <nav aria-label="Main">
@@ -40,10 +43,31 @@ const { current } = Astro.props;
     border-bottom: 1.5px solid var(--line);
   }
   .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 68px; }
-  .mark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-  .mark__pad { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2.5; transition: transform 0.6s var(--ease); }
-  .mark:hover .mark__pad { transform: rotate(180deg); }
-  .mark__name { font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .mark { display: inline-flex; text-decoration: none; padding-block: 7px; }
+  .mark__ic {
+    --leg: var(--trace);
+    position: relative;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px 6px 10px;
+    background: var(--paper-3);
+    border: 1.5px solid var(--edge);
+    border-radius: 3px;
+    transition: border-color 0.2s;
+  }
+  /* the legs: short copper strips above and below the package */
+  .mark__ic::before, .mark__ic::after {
+    content: '';
+    /* 13px tiles (6px leg + gap), spaced so no leg is ever cut off; right is 7px short to balance the gap */
+    position: absolute; left: 10px; right: 3px; height: 6px;
+    background: linear-gradient(90deg, var(--leg) 0 6px, transparent 6px) 0 0 / 13px 100% space no-repeat;
+  }
+  .mark__ic::before { top: -7.5px; }
+  .mark__ic::after { bottom: -7.5px; }
+  .mark__pin1 { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+  .mark__name { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; }
+  .mark:hover .mark__ic, .mark:focus-visible .mark__ic { --leg: var(--copper); border-color: var(--ink-3); }
+  .mark:focus-visible { outline: none; }
+  .mark:focus-visible .mark__ic { outline: 2px solid var(--copper); outline-offset: 10px; }
 
   .menu__toggle { display: none; }
   .menu__list { --pad-w: 84px; --pad-gap: 4px; display: flex; align-items: center; gap: var(--pad-gap); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
@@ -55,8 +79,7 @@ const { current } = Astro.props;
     left: 50%; bottom: 13px;
     width: calc(var(--pad-w) + var(--pad-gap));
     height: 2px;
-    background: var(--copper);
-    opacity: 0.55;
+    background: var(--trace);
     z-index: -1;
   }
   .pad {
@@ -100,7 +123,7 @@ const { current } = Astro.props;
     }
     .menu__list > li:not(.menu__cta) { width: auto; }
     .menu__list > li:not(.menu__cta)::after { display: none; }
-    .menu__list::before { content: ''; position: absolute; left: 25px; top: 24px; bottom: 82px; width: 2px; background: var(--copper); opacity: 0.55; z-index: -1; }
+    .menu__list::before { content: ''; position: absolute; left: 25px; top: 24px; bottom: 82px; width: 2px; background: var(--trace); z-index: -1; }
     .pad { flex-direction: row; gap: 10px; padding: 8px 10px; }
     .menu__cta { margin: 8px 0 0; }
     .menu__cta .btn { width: 100%; justify-content: center; }
