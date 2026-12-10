@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import KicadViewer from '../../components/KicadViewer.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
-import Trace from '../../components/Trace.astro';
 import { coverFor, getGallery, getWork, TYPE_LABEL, type WorkEntry } from '../../lib/work';
 
 export async function getStaticPaths() {
@@ -98,8 +97,6 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
     )}
   </article>
 
-  <Trace seed={31 + index} height={56} tracks={2} />
-
   <nav class="next wrap" aria-label="More work">
     <a href={`/work/${next.id}/`} rel="next">
       <span class="hand">next page in the notebook</span>
@@ -156,7 +153,7 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
   .files__intro { margin: -12px 0 var(--s3); color: var(--ink-2); }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s6); }
 
-  .next { margin-top: var(--s4); }
+  .next { margin-top: var(--s8); }
   .next a { display: inline-grid; gap: 2px; text-decoration: none; }
   .next .hand { font-size: 1.4rem; }
   .next__title { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }

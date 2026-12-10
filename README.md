@@ -1,6 +1,6 @@
 # Vishal Mutha — portfolio
 
-Static Astro site styled like a lab notebook on engineering paper, with copper traces running through it.
+Static Astro site styled like a lab notebook on a matte-black board, with copper accents.
 Pages: home (hello + photo belt), `/work/`, `/work/<slug>/`, `/boards/` (KiCad viewer), `/notebook/`,
 `/about/` and `/contact/`.
 

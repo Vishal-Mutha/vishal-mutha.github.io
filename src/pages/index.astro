@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Belt from '../components/Belt.astro';
-import Trace from '../components/Trace.astro';
 import { bench, person } from '../config';
 import { coverFor, getGallery, getWork } from '../lib/work';
 
@@ -41,8 +40,6 @@ const doors = [
       </a>
     )}
   </section>
-
-  <Trace seed={7} height={80} tracks={3} vias={[undefined, { kind: 'shift', side: -1 }]} />
 
   <section class="bench" aria-labelledby="bench-title">
     <div class="wrap bench__head">
@@ -114,7 +111,7 @@ const doors = [
   .polaroid__pic.is-render :global(img) { object-fit: contain; padding: 4%; }
   .polaroid__caption { font-size: 1.55rem; text-align: center; color: var(--copper-ink); }
 
-  .bench { margin-top: var(--s2); }
+  .bench { margin-top: var(--s8); }
   .bench__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: var(--s3); }
   .bench__head h2 { font-size: var(--t-2xl); }
 

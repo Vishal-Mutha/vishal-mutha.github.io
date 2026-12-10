@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { person } from '../config';
 import Background from '../components/Background.astro';
-import EdgeTraces from '../components/EdgeTraces.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -35,7 +34,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <Background />
-    <EdgeTraces />
     <Header current={current} />
     <main id="content">
       <slot />

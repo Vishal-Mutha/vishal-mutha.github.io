@@ -43,9 +43,11 @@ test('home links to every other page', async ({ page }) => {
   }
 });
 
-test('the copper traces draw in', async ({ page }) => {
+test('the copper line joining the home page links draws in', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main [data-trace]').first()).toHaveClass(/is-drawn/);
+  const line = page.locator('main [data-trace]').first();
+  await line.scrollIntoViewIfNeeded();
+  await expect(line).toHaveClass(/is-drawn/);
 });
 
 test('404 page offers a way home', async ({ page }) => {

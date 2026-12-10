@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import GithubRepos from '../components/GithubRepos.astro';
-import Trace from '../components/Trace.astro';
 import { fetchRepoCards } from '../lib/github';
 import { GITHUB_USER, featuredRepos, person, skills } from '../config';
 
@@ -37,8 +36,6 @@ const steps = [
       </figure>
     )}
   </section>
-
-  <Trace seed={53} height={64} tracks={3} />
 
   <section class="wrap block" aria-labelledby="how">
     <h2 id="how">How I take a board from idea to working</h2>

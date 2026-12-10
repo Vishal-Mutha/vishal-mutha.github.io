@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Trace from '../components/Trace.astro';
 import { person, talkAbout } from '../config';
 const links = [
   { label: 'LinkedIn', value: 'vishal-mutha-', href: person.linkedin },
@@ -20,8 +19,6 @@ const links = [
       <span class="mail__done hand" role="status" data-copied></span>
     </div>
   </section>
-
-  <Trace seed={71} height={64} tracks={2} />
 
   <section class="wrap cols">
     <div>
@@ -46,7 +43,7 @@ const links = [
 </Base>
 
 <style>
-  .hi { padding-top: var(--s8); padding-bottom: var(--s4); }
+  .hi { padding-top: var(--s8); padding-bottom: var(--s8); }
   .hi h1 { font-size: var(--t-hero); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
   .hi__lede { margin-top: var(--s3); font-size: var(--t-lg); color: var(--ink-2); max-width: 54ch; line-height: 1.5; }
   .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: var(--s4); }
