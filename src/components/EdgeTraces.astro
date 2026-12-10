@@ -3,9 +3,9 @@
 // content sat on top of it. Only shown where there's margin to spare.
 import { routeBus } from '../lib/trace';
 const H = 1200;
-const W = 72; // sits in the side gutter; tight 7px pitch leaves room for the bends
-const left = routeBus({ seed: 11, width: H, height: W, tracks: 4, pitch: 7 });
-const right = routeBus({ seed: 29, width: H, height: W, tracks: 2, pitch: 7 });
+const W = 80; // sits in the side gutter; a tight 6px pitch leaves room for the bends
+const left = routeBus({ seed: 11, width: H, height: W, tracks: 4, pitch: 6, vias: [undefined, { kind: 'shift', side: -1 }] });
+const right = routeBus({ seed: 29, width: H, height: W, tracks: 2, pitch: 6 });
 ---
 <div class="edges" aria-hidden="true">
   <svg class="edge edge--left" viewBox={`0 0 ${W} ${H}`} data-trace>
@@ -25,12 +25,12 @@ const right = routeBus({ seed: 29, width: H, height: W, tracks: 2, pitch: 7 });
 <style>
   .edges { position: absolute; inset: 0 0 auto 0; height: 1200px; pointer-events: none; z-index: -1; display: none; }
   .edge {
-    position: absolute; top: 0; width: 72px; height: 1200px;
+    position: absolute; top: 0; width: 80px; height: 1200px;
     mask-image: linear-gradient(#000 55%, transparent);
   }
   /* centred in the space beside the content */
-  .edge--left { left: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 36px); }
-  .edge--right { right: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 36px); transform: scaleX(-1); }
+  .edge--left { left: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 40px); }
+  .edge--right { right: calc((100% - min(var(--max), 100% - 2 * var(--gutter))) / 4 - 40px); transform: scaleX(-1); }
   path { fill: none; stroke: var(--trace); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease); }
   circle { fill: var(--paper); stroke: var(--trace); stroke-width: 2.2; opacity: 0; transition: opacity 0.5s 1.8s; }
   .is-drawn path { stroke-dashoffset: 0; }

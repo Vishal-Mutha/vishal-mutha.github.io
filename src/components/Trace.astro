@@ -1,15 +1,17 @@
 ---
-import { routeBus } from '../lib/trace';
+import { routeBus, type ViaPin } from '../lib/trace';
 
 interface Props {
   seed: number;
   height?: number;
   tracks?: number;
   class?: string;
+  /** pin the kind of particular vias, e.g. [undefined, { kind: 'shift', side: -1 }] */
+  vias?: ViaPin[];
 }
-const { seed, height = 72, tracks = 3, class: cls } = Astro.props;
+const { seed, height = 72, tracks = 3, class: cls, vias } = Astro.props;
 const W = 1120;
-const bus = routeBus({ seed, width: W, height, tracks, pitch: 9 });
+const bus = routeBus({ seed, width: W, height, tracks, pitch: 9, vias });
 ---
 <svg class:list={['trace', cls]} viewBox={`0 0 ${W} ${height}`} aria-hidden="true" data-trace>
   {bus.paths.map((d) => <path d={d} pathLength="1" />)}
