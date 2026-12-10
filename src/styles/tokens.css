@@ -20,7 +20,8 @@
   --font-hand: 'Caveat Variable', 'Comic Sans MS', cursive;
 
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px; --s16: 128px;
-  --max: 1120px;
+  /* content grows with the screen and keeps ~160px of margin each side for the edge traces */
+  --max: clamp(1120px, 100vw - 320px, 1440px);
   --gutter: clamp(16px, 4vw, 48px);
   --radius: 10px;
   --radius-sm: 6px;

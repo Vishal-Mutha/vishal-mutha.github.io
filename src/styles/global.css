@@ -8,6 +8,8 @@
 
 html {
   color-scheme: light;
+  /* text scales up a little on large screens: 16px up to ~1300px wide, 18px at 1920px */
+  font-size: clamp(100%, 0.35vw + 11.5px, 112.5%);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }

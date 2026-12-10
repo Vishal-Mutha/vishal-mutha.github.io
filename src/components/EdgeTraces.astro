@@ -28,8 +28,8 @@ const right = routeBus({ seed: 29, width: H, height: W, tracks: 3, pitch: 9 });
     position: absolute; top: 0; width: 150px; height: 1200px;
     mask-image: linear-gradient(#000 55%, transparent);
   }
-  .edge--left { left: max(0px, calc(50% - 760px)); }
-  .edge--right { right: max(0px, calc(50% - 760px)); transform: scaleX(-1); }
+  .edge--left { left: calc((100% - var(--max)) / 4 - 75px); /* centred in the margin */ }
+  .edge--right { right: calc((100% - var(--max)) / 4 - 75px); transform: scaleX(-1); }
   path { fill: none; stroke: var(--copper); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.55; transition: stroke-dashoffset 2.4s var(--ease); }
   circle { fill: var(--paper); stroke: var(--copper); stroke-width: 2.2; opacity: 0; transition: opacity 0.5s 1.8s; }
   .is-drawn path { stroke-dashoffset: 0; }
@@ -38,5 +38,5 @@ const right = routeBus({ seed: 29, width: H, height: W, tracks: 3, pitch: 9 });
     path { stroke-dashoffset: 0; transition: none; }
     circle { opacity: 0.55; transition: none; }
   }
-  @media (min-width: 1360px) { .edges { display: block; } }
+  @media (min-width: 1400px) { .edges { display: block; } }
 </style>
