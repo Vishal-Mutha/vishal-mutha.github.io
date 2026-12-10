@@ -49,3 +49,9 @@ export const featuredRepos: string[] = [
   'Wall-E-Simplified',
   'ch340-ubuntu-22.04-fix',
 ];
+
+/**
+ * While true, only the home page is public; every other page shows a "still being built" notice.
+ * Builds made with SHOW_DRAFTS=1 (the tests, local previews) always show the whole site.
+ */
+export const IN_PROGRESS = true;

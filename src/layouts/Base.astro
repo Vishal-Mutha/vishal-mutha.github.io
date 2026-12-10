@@ -4,6 +4,8 @@ import { person } from '../config';
 import Background from '../components/Background.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import InProgress from '../components/InProgress.astro';
+import { showsInProgress } from '../lib/site';
 
 interface Props {
   title?: string;
@@ -13,6 +15,7 @@ interface Props {
 const { title, description = person.tagline, current } = Astro.props;
 const fullTitle = title ? `${title} | ${person.name}` : `${person.name} | ${person.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const wip = showsInProgress(Astro.url.pathname);
 ---
 <!doctype html>
 <html lang="en">
@@ -22,6 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {wip && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#131211" />
@@ -36,7 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Background />
     <Header current={current} />
     <main id="content">
-      <slot />
+      {wip ? <InProgress /> : <slot />}
     </main>
     <Footer />
     <script>

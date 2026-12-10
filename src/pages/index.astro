@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Belt from '../components/Belt.astro';
 import { bench, person } from '../config';
 import { coverFor, getGallery, getWork } from '../lib/work';
+import { FULL_SITE } from '../lib/site';
 
 const work = await getWork();
 const gallery = await getGallery(work);
@@ -41,12 +42,15 @@ const doors = [
     )}
   </section>
 
+  {/* the photo belt comes back once there are project photos to show */}
+  {FULL_SITE && (
   <section class="bench" aria-labelledby="bench-title">
     <div class="wrap bench__head">
       <h2 id="bench-title">From the bench</h2>
     </div>
     <Belt items={gallery} />
   </section>
+  )}
 
   <section class="doors wrap" aria-labelledby="doors-title">
     <h2 id="doors-title" class="visually-hidden">Where to next</h2>

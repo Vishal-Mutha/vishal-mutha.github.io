@@ -1,0 +1,27 @@
+---
+// Stands in for a page's content while the site is going up one page at a time.
+import { person } from '../config';
+---
+<section class="wip wrap" aria-labelledby="wip-title">
+  <div class="wip__body">
+  <p class="hand wip__note">still on the bench</p>
+  <h1 id="wip-title">This page is still being built.</h1>
+  <p class="wip__lede">I'm putting the site together one project at a time. The home page is the finished part for now.</p>
+  <div class="wip__cta">
+    <a class="btn btn--copper" href="/">Back home</a>
+    <a class="btn" href={`mailto:${person.email}`}>Email me</a>
+  </div>
+  <p class="wip__links">
+    <a class="link" href={person.linkedin} rel="me">LinkedIn</a>
+    <a class="link" href={person.github} rel="me">GitHub</a>
+  </p>
+  </div>
+</section>
+<style>
+  .wip { padding-top: var(--s16); padding-bottom: var(--s16); }
+  .wip__body { max-width: 40rem; }
+  .wip h1 { font-size: var(--t-2xl); margin-top: var(--s1); }
+  .wip__lede { margin-top: var(--s2); color: var(--ink-2); font-size: var(--t-lg); }
+  .wip__cta { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  .wip__links { display: flex; gap: var(--s3); margin-top: var(--s3); font-size: var(--t-sm); }
+</style>
