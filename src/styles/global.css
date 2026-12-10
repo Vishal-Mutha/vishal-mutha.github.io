@@ -7,7 +7,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  scrollbar-color: var(--edge) var(--paper);
+  caret-color: var(--copper);
   /* text scales up a little on large screens: 16px up to ~1300px wide, 18px at 1920px */
   font-size: clamp(100%, 0.35vw + 11.5px, 112.5%);
   scroll-behavior: smooth;
@@ -49,7 +51,7 @@ h1, h2, h3 { font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
   outline-offset: 3px;
   border-radius: 4px;
 }
-::selection { background: var(--highlight); color: var(--ink); }
+::selection { background: var(--copper); color: var(--paper); }
 
 .wrap {
   width: 100%;
@@ -78,16 +80,17 @@ h1, h2, h3 { font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
 .refdes { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--copper); }
 
 /* Margin notes, in my handwriting (well, Caveat's) */
-.hand { font-family: var(--font-hand); font-size: var(--t-hand); line-height: 1.1; color: var(--copper-deep); font-weight: 500; }
+.hand { font-family: var(--font-hand); font-size: var(--t-hand); line-height: 1.1; color: var(--copper-hi); font-weight: 500; }
 
 /* Highlighter pen */
 .hl {
   background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 92%, transparent 92%);
   padding-inline: 2px;
+  color: var(--paper);
 }
 
 .link { color: var(--copper); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.link:hover { color: var(--copper-deep); }
+.link:hover { color: var(--copper-hi); }
 
 .btn {
   display: inline-flex; align-items: center; gap: var(--s1);
@@ -99,13 +102,13 @@ h1, h2, h3 { font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
   font: 600 var(--t-sm)/1 var(--font-body);
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--edge);
   transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s;
 }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
-.btn--copper { background: var(--copper); border-color: var(--copper-deep); color: #fff; box-shadow: 2px 2px 0 var(--copper-deep); }
-.btn--copper:hover { box-shadow: 3px 3px 0 var(--copper-deep); }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--edge); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--edge); }
+.btn--copper { background: var(--copper); border-color: var(--copper); color: var(--paper); box-shadow: 2px 2px 0 var(--copper-ink); }
+.btn--copper:hover { background: var(--copper-hi); border-color: var(--copper-hi); box-shadow: 3px 3px 0 var(--copper-ink); }
 
 .chip {
   padding: 7px 14px;

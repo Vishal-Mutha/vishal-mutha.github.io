@@ -21,30 +21,30 @@ function cover(slug, label) {
   let parts = '';
   // one main IC
   const icw = 60 + r() * 30, icx = bx + bw * (0.3 + r() * 0.3), icy = by + bh * (0.3 + r() * 0.2);
-  parts += `<rect x="${icx}" y="${icy}" width="${icw}" height="${icw}" rx="3" fill="none" stroke="#1c2a29" stroke-opacity=".55" stroke-width="1.5"/>`;
+  parts += `<rect x="${icx}" y="${icy}" width="${icw}" height="${icw}" rx="3" fill="none" stroke="#ece6dc" stroke-opacity=".45" stroke-width="1.5"/>`;
   for (let i = 0; i < 6; i++) {
     const t = icy + 8 + (i * (icw - 16)) / 5;
-    parts += `<line x1="${icx - 6}" y1="${t}" x2="${icx}" y2="${t}" stroke="#b2602a" stroke-width="1.5"/><line x1="${icx + icw}" y1="${t}" x2="${icx + icw + 6}" y2="${t}" stroke="#b2602a" stroke-width="1.5"/>`;
+    parts += `<line x1="${icx - 6}" y1="${t}" x2="${icx}" y2="${t}" stroke="#d27a3f" stroke-width="1.5"/><line x1="${icx + icw}" y1="${t}" x2="${icx + icw + 6}" y2="${t}" stroke="#d27a3f" stroke-width="1.5"/>`;
   }
   // traces
   for (let i = 0; i < 5; i++) {
     const y = by + 24 + r() * (bh - 48);
     const x2 = bx + 20 + r() * (bw - 40);
-    parts += `<path d="M${bx + 16} ${y} H${(x2 + bx) / 2} L${x2} ${y + (r() > 0.5 ? 18 : -18)}" fill="none" stroke="#b2602a" stroke-opacity=".8" stroke-width="2.2"/>`;
-    parts += `<circle cx="${x2}" cy="${y + (r() > 0.5 ? 18 : -18)}" r="4.5" fill="#f2f4ee" stroke="#b2602a" stroke-width="2.2"/>`;
+    parts += `<path d="M${bx + 16} ${y} H${(x2 + bx) / 2} L${x2} ${y + (r() > 0.5 ? 18 : -18)}" fill="none" stroke="#d27a3f" stroke-opacity=".8" stroke-width="2.2"/>`;
+    parts += `<circle cx="${x2}" cy="${y + (r() > 0.5 ? 18 : -18)}" r="4.5" fill="#0f1a2e" stroke="#d27a3f" stroke-width="2.2"/>`;
   }
   // passives
   for (let i = 0; i < 6; i++) {
     const x = bx + 20 + r() * (bw - 60), y = by + 20 + r() * (bh - 40);
-    parts += `<rect x="${x}" y="${y}" width="22" height="10" rx="1.5" fill="none" stroke="#1c2a29" stroke-opacity=".4" stroke-width="1.3"/>`;
+    parts += `<rect x="${x}" y="${y}" width="22" height="10" rx="1.5" fill="none" stroke="#ece6dc" stroke-opacity=".3" stroke-width="1.3"/>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <!-- placeholder: replace by adding photos to src/assets/gallery/${slug}/ -->
-<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#4a705c" stroke-opacity=".12"/></pattern></defs>
-<rect width="${W}" height="${H}" fill="#e8ece3"/><rect width="${W}" height="${H}" fill="url(#g)"/>
-<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#fbfcf9" stroke="#1c2a29" stroke-opacity=".75" stroke-width="2"/>
+<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#96b4e6" stroke-opacity=".08"/></pattern></defs>
+<rect width="${W}" height="${H}" fill="#16223a"/><rect width="${W}" height="${H}" fill="url(#g)"/>
+<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#0f1a2e" stroke="#ece6dc" stroke-opacity=".4" stroke-width="2"/>
 ${parts}
-<text x="${bx + 14}" y="${by + bh - 14}" fill="#4f5e5b" font-family="monospace" font-size="13">${label}</text>
+<text x="${bx + 14}" y="${by + bh - 14}" fill="#8a95a8" font-family="monospace" font-size="13">${label}</text>
 </svg>`;
 }
 

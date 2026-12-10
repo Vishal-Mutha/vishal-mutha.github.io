@@ -1,19 +1,23 @@
 :root {
-  /* Engineering-pad paper, ink, and copper. */
-  --paper: #f2f4ee;
-  --paper-2: #e8ece3;      /* cards, raised paper */
-  --paper-3: #fbfcf9;      /* photo borders, light surfaces */
-  --grid: rgba(74, 112, 92, 0.06);
-  --grid-major: rgba(74, 112, 92, 0.1);
-  --line: #cfd8cb;
-  --ink: #1c2a29;          /* blue-black fountain-pen ink */
-  --ink-2: #4f5e5b;        /* secondary text */
-  --ink-3: #7c8985;        /* tertiary, dates */
-  --copper: #b2602a;
-  --copper-deep: #8c4519;  /* hover / pressed */
-  --copper-soft: rgba(178, 96, 42, 0.14);
+  /* Night-shift blueprint: deep navy board, warm-white ink, copper traces.
+     Token names are from the paper version: --paper is the page, --paper-2/3 raised surfaces. */
+  --paper: #0c1424;
+  --paper-2: #1a2842;      /* media wells, tags, hover */
+  --paper-3: #131f35;      /* cards, buttons, panels */
+  --sheet: #f1ece2;        /* real paper on the desk: photo prints, schematic sheets */
+  --grid: rgba(150, 180, 230, 0.05);
+  --grid-major: rgba(150, 180, 230, 0.09);
+  --line: #26354f;
+  --edge: #3a4d70;         /* button edges and their offset shadow */
+  --ink: #ece6dc;          /* warm white */
+  --ink-2: #b3bccb;        /* secondary text */
+  --ink-3: #8a95a8;        /* tertiary, dates */
+  --copper: #d27a3f;
+  --copper-hi: #eba06b;    /* copper text, hover */
+  --copper-ink: #8c4519;   /* copper on the light sheet, and the copper button's edge */
+  --copper-soft: rgba(210, 122, 63, 0.18);
   --highlight: #f4e17c;    /* highlighter pen, used sparingly */
-  --screen: #101513;       /* the dark "monitor" the PCB viewer sits on */
+  --screen: #070c17;       /* the darker well the renders and PCB viewer sit in */
 
   --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -37,5 +41,5 @@
   --t-hand: 1.5rem;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --shadow: 0 1px 0 rgba(28, 42, 41, 0.06), 0 8px 24px -12px rgba(28, 42, 41, 0.22);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 14px 30px -14px rgba(0, 0, 0, 0.7);
 }

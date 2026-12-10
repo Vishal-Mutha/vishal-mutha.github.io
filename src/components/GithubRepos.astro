@@ -34,9 +34,9 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 
     transition: border-color 0.2s, transform 0.2s var(--ease);
   }
   a:not(.repos__all):hover { border-color: var(--copper); transform: translateY(-2px); }
-  .repos__name { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 500; color: var(--copper-deep); overflow-wrap: anywhere; }
+  .repos__name { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 500; color: var(--copper-hi); overflow-wrap: anywhere; }
   .repos__desc { color: var(--ink-2); font-size: var(--t-sm); }
   .repos__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-3); font-size: var(--t-xs); }
   .repos__all { display: inline-block; margin-top: var(--s3); color: var(--copper); font-weight: 600; font-size: var(--t-sm); }
-  .repos__all:hover { color: var(--copper-deep); }
+  .repos__all:hover { color: var(--copper-hi); }
 </style>

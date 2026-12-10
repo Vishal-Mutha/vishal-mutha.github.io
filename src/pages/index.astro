@@ -95,8 +95,8 @@ const doors = [
     gap: 10px;
     width: min(100%, 26.5rem);
     padding: 14px 14px 18px;
-    background: var(--paper-3);
-    box-shadow: var(--shadow), 0 0 0 1px rgba(28, 42, 41, 0.06);
+    background: var(--sheet);
+    box-shadow: var(--shadow);
     transform: rotate(2.2deg);
     text-decoration: none;
     transition: transform 0.35s var(--ease);
@@ -108,11 +108,11 @@ const doors = [
     background: rgba(244, 225, 124, 0.55);
     transform: translateX(-50%) rotate(-3deg);
   }
-  .polaroid__pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
+  .polaroid__pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #ddd6c8; }
   .polaroid__pic.is-render { background: var(--screen); }
   .polaroid__pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .polaroid__pic.is-render :global(img) { object-fit: contain; padding: 4%; }
-  .polaroid__caption { font-size: 1.55rem; text-align: center; }
+  .polaroid__caption { font-size: 1.55rem; text-align: center; color: var(--copper-ink); }
 
   .bench { margin-top: var(--s2); }
   .bench__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: var(--s3); }
