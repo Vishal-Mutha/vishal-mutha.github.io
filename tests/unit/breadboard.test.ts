@@ -81,3 +81,28 @@ describe('wirePath', () => {
     expect(d.endsWith('L100 80')).toBe(true);
   });
 });
+
+describe('the parts library', () => {
+  it('every library part has its anchor among its pins, and breadboard parts sit on the 0.1" grid', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { parse } = await import('yaml');
+    const { partSchema } = await import('../../src/lib/breadboard');
+    const dir = path.resolve('src/content/parts');
+    const onBoard = ['esp32-devkit', 'tcs3200', 'bh1750', 'ir-sensor', 'dfplayer-mini'];
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.yaml'));
+    expect(files.length).toBeGreaterThanOrEqual(9);
+    for (const f of files) {
+      const part = partSchema.parse(parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+      const anchor = part.pins[part.anchor];
+      expect(anchor, `${f} anchor`).toBeDefined();
+      if (part.photo) expect(fs.existsSync(path.resolve('src/assets/parts', part.photo)), `${f} photo`).toBe(true);
+      if (!onBoard.includes(f.replace('.yaml', ''))) continue;
+      for (const [name, [x, y]] of Object.entries(part.pins)) {
+        for (const d of [(x - anchor[0]) / PITCH, (y - anchor[1]) / PITCH]) {
+          expect(Math.abs(d - Math.round(d)), `${f} pin ${name} off the grid`).toBeLessThan(0.15);
+        }
+      }
+    }
+  });
+});

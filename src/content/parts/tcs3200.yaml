@@ -1,0 +1,15 @@
+# TCS3200 colour sensor module. The photo shows the S0/S1/OE/GND side; the VCC/OUT/S2/S3 row is 7 holes across.
+name: "TCS3200 colour sensor"
+photo: "tcs3200.png"
+w: 167
+h: 180
+anchor: "S0"
+pins:
+  "S0": [16, 62]
+  "S1": [16, 80]
+  "OE": [16, 98]
+  "GND": [16, 116]
+  "S3": [142, 62]
+  "S2": [142, 80]
+  "OUT": [142, 98]
+  "VCC": [142, 116]

@@ -1,0 +1,37 @@
+# ESP32 DevKit V1 (30-pin, WROOM-32). Photo squashed ~7% vertically so the two pin rows sit 9 holes apart.
+name: "ESP32 DevKit"
+photo: "esp32-devkit.png"
+w: 367
+h: 183
+anchor: "EN"
+pins:
+  "GPIO23": [42, 8]
+  "GPIO22": [60, 8]
+  "TX0": [78, 8]
+  "RX0": [96, 8]
+  "GPIO21": [114, 8]
+  "GPIO19": [132, 8]
+  "GPIO18": [150, 8]
+  "GPIO5": [168, 8]
+  "GPIO17": [186, 8]
+  "GPIO16": [204, 8]
+  "GPIO4": [222, 8]
+  "GPIO2": [240, 8]
+  "GPIO15": [258, 8]
+  "GND2": [276, 8]
+  "3V3": [294, 8]
+  "EN": [42, 170]
+  "GPIO36": [60, 170]
+  "GPIO39": [78, 170]
+  "GPIO34": [96, 170]
+  "GPIO35": [114, 170]
+  "GPIO32": [132, 170]
+  "GPIO33": [150, 170]
+  "GPIO25": [168, 170]
+  "GPIO26": [186, 170]
+  "GPIO27": [204, 170]
+  "GPIO14": [222, 170]
+  "GPIO12": [240, 170]
+  "GPIO13": [258, 170]
+  "GND": [276, 170]
+  "VIN": [294, 170]

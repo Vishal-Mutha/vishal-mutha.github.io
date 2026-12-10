@@ -1,0 +1,9 @@
+# Yellow TT geared DC motor.
+name: "TT gear motor"
+photo: "tt-motor.png"
+w: 107
+h: 232
+anchor: "M+"
+pins:
+  "M+": [20, 7]
+  "M-": [48, 7]

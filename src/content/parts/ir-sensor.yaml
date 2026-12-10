@@ -1,0 +1,9 @@
+# IR obstacle sensor module (FC-51 style). No free photo yet: drawn as a placeholder.
+name: "IR sensor"
+w: 58
+h: 110
+anchor: "VCC"
+pins:
+  "VCC": [11, 100]
+  "GND": [29, 100]
+  "OUT": [47, 100]

@@ -1,0 +1,20 @@
+# L298N dual H-bridge module (HW-095) with its on-board 5 V regulator.
+name: "L298N motor driver"
+photo: "l298n.png"
+w: 335
+h: 372
+anchor: "12V"
+pins:
+  "OUT1": [22, 222]
+  "OUT2": [22, 259]
+  "OUT3": [298, 242]
+  "OUT4": [298, 276]
+  "12V": [56, 329]
+  "GND": [93, 329]
+  "5V": [129, 329]
+  "ENA": [167, 344]
+  "IN1": [186, 344]
+  "IN2": [203, 344]
+  "IN3": [221, 344]
+  "IN4": [239, 344]
+  "ENB": [260, 344]

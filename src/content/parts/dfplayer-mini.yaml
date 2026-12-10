@@ -1,0 +1,22 @@
+# DFPlayer Mini MP3 module, two rows of 8 pins 7 holes apart. No free photo yet: placeholder.
+name: "DFPlayer Mini"
+w: 144
+h: 146
+anchor: "VCC"
+pins:
+  "VCC": [9, 136]
+  "RX": [27, 136]
+  "TX": [45, 136]
+  "DAC_R": [63, 136]
+  "DAC_L": [81, 136]
+  "SPK1": [99, 136]
+  "GND": [117, 136]
+  "SPK2": [135, 136]
+  "BUSY": [9, 10]
+  "USB-": [27, 10]
+  "USB+": [45, 10]
+  "ADKEY2": [63, 10]
+  "ADKEY1": [81, 10]
+  "IO2": [99, 10]
+  "GND2": [117, 10]
+  "IO1": [135, 10]

@@ -1,0 +1,13 @@
+# BH1750 ambient light sensor breakout.
+name: "BH1750 light sensor"
+photo: "bh1750.png"
+w: 178
+h: 142
+anchor: "VIN"
+pins:
+  "VIN": [42, 113]
+  "3Vo": [60, 113]
+  "GND": [78, 113]
+  "SCL": [96, 113]
+  "SDA": [114, 113]
+  "ADDR": [132, 113]
