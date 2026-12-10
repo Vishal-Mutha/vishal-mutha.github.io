@@ -32,3 +32,15 @@ test('notebook lists entries newest first, grouped by year', async ({ page }) =>
   expect([...years].sort().reverse()).toEqual(years);
   await expect(page.locator('.log__entry a').first()).toHaveAttribute('href', /^\/work\//);
 });
+
+test('work page is grouped into sections, and empty sections hide when filtering', async ({ page }) => {
+  await page.goto('/work/');
+  for (const name of ['Hackathon builds', 'SRA projects', 'Internships', 'Side quests']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+  const hack = page.locator('[data-group]', { has: page.getByRole('heading', { name: 'Hackathon builds' }) });
+  await expect(hack.getByRole('link', { name: /Indian note detection machine/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Experience/ }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Hackathon builds' })).toBeHidden();
+  await expect(page.getByRole('heading', { level: 2, name: 'Internships' })).toBeVisible();
+});

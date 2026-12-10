@@ -1,6 +1,14 @@
 import { z } from 'astro/zod';
 
 export const WORK_TYPES = ['project', 'experience', 'achievement'] as const;
+export const CATEGORIES = ['hackathon', 'sra', 'internship', 'side-quest'] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const CATEGORY_LABEL: Record<Category, string> = {
+  hackathon: 'Hackathon builds',
+  sra: 'SRA projects',
+  internship: 'Internships',
+  'side-quest': 'Side quests',
+};
 export const KICAD_MODES = ['live', 'snapshot', 'auto'] as const;
 
 export const kicadSchema = z.object({
@@ -19,10 +27,16 @@ export function makeWorkSchema<I extends z.ZodType>(image: () => I) {
   return z.object({
     title: z.string(),
     type: z.enum(WORK_TYPES),
+    category: z.enum(CATEGORIES).default('side-quest'),
+    event: z.string().optional(),
+    result: z.string().optional(),
+    videos: z.array(z.object({ youtube: z.string().regex(/^[\w-]{11}$/, 'videos[].youtube must be an 11-character YouTube id'), title: z.string() })).default([]),
     role: z.string().optional(),
     org: z.string().optional(),
     date: z.coerce.date(),
     endDate: z.coerce.date().optional(),
+    /** show only the year, for entries whose month isn't known */
+    yearOnly: z.boolean().default(false),
     summary: z.string().max(200),
     tags: z.array(z.string()).default([]),
     cover: image(),

@@ -1,6 +1,7 @@
 ---
 title: SRA development board 2025–26
 type: project
+category: sra
 date: 2025-10-01
 endDate: 2025-11-30
 summary: A 9 × 9 cm ESP32 development board for SRA workshops. I led fabrication and deployment of 80+ boards.

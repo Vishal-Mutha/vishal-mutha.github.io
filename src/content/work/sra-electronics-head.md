@@ -1,6 +1,7 @@
 ---
 title: Electronics Head, SRA VJTI
 type: achievement
+category: sra
 role: Electronics Head
 org: Society of Robotics and Automation, VJTI
 date: 2024-08-01

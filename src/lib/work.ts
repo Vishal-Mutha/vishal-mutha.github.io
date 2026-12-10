@@ -5,6 +5,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { captionFromFile, type GalleryItem } from './belt';
+import { CATEGORIES, CATEGORY_LABEL, type Category } from './schema';
 
 export type WorkEntry = CollectionEntry<'work'>;
 
@@ -23,6 +24,13 @@ export async function getWork(): Promise<WorkEntry[]> {
       a.data.order - b.data.order ||
       TYPE_RANK[a.data.type] - TYPE_RANK[b.data.type] ||
       b.data.date.getTime() - a.data.date.getTime(),
+  );
+}
+
+/** Entries split into the work page's sections, in CATEGORIES order; empty sections are left out. */
+export function groupByCategory(work: WorkEntry[]): { category: Category; label: string; entries: WorkEntry[] }[] {
+  return CATEGORIES.map((category) => ({ category, label: CATEGORY_LABEL[category], entries: work.filter((e) => e.data.category === category) })).filter(
+    (g) => g.entries.length > 0,
   );
 }
 

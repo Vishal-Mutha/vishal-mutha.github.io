@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { coverFor, getWork, TYPE_LABEL } from '../../lib/work';
+import { coverFor, getWork, groupByCategory, TYPE_LABEL } from '../../lib/work';
 
 const work = await getWork();
-const fmt = (x: Date) => x.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const groups = groupByCategory(work);
+const fmt = (x: Date, yearOnly = false) => x.toLocaleDateString('en-GB', { ...(yearOnly ? {} : { month: 'short' as const }), year: 'numeric', timeZone: 'UTC' });
 const counts = { project: 0, experience: 0, achievement: 0 };
 work.forEach((e) => counts[e.data.type]++);
 const filters = [
@@ -26,29 +27,37 @@ const filters = [
       {filters.map((f, i) => <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
     </div>
 
-    <ul class="cards" data-cards>
-      {work.map((e) => {
-        const c = coverFor(e);
-        return (
-          <li data-type={e.data.type}>
-            <a class="card" href={`/work/${e.id}/`}>
-              <span class:list={['card__pic', { 'is-render': c.render }]}>
-                <Image src={c.src} alt="" width={640} />
-              </span>
-              <span class="card__when hand">{fmt(e.data.date)}</span>
-              <span class="card__title">{e.data.title}</span>
-              <span class="card__summary">{e.data.summary}</span>
-              <span class="card__type">{TYPE_LABEL[e.data.type]}{e.data.org ? `, ${e.data.org.split(',')[0]}` : ''}</span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    {groups.map((g) => (
+      <section class="group" data-group aria-labelledby={`g-${g.category}`}>
+        <h2 id={`g-${g.category}`}>{g.label}</h2>
+        <ul class="cards" data-cards>
+          {g.entries.map((e) => {
+            const c = coverFor(e);
+            return (
+              <li data-type={e.data.type}>
+                <a class="card" href={`/work/${e.id}/`}>
+                  <span class:list={['card__pic', { 'is-render': c.render }]}>
+                    <Image src={c.src} alt="" width={640} />
+                  </span>
+                  <span class="card__when hand">{fmt(e.data.date, e.data.yearOnly)}</span>
+                  <span class="card__title">{e.data.title}</span>
+                  <span class="card__summary">{e.data.summary}</span>
+                  <span class="card__type">{e.data.result ? `${e.data.result}, ` : ''}{TYPE_LABEL[e.data.type]}{e.data.org ? `, ${e.data.org.split(',')[0]}` : ''}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
   </div>
 </Base>
 
 <style>
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s4); }
+  .group + .group { margin-top: var(--s8); }
+  .group[hidden] { display: none; }
+  .group h2 { font-size: var(--t-xl); margin-bottom: var(--s3); }
   .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--s4) var(--s3); }
   .cards li[hidden] { display: none; }
   .card { display: grid; gap: 4px; text-decoration: none; height: 100%; align-content: start; }
@@ -73,11 +82,13 @@ const filters = [
 <script>
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const items = [...document.querySelectorAll<HTMLElement>('[data-cards] > li')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
   for (const chip of chips) {
     chip.addEventListener('click', () => {
       const f = chip.dataset.filter;
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
       items.forEach((li) => (li.hidden = f !== 'all' && li.dataset.type !== f));
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-cards] > li:not([hidden])')));
     });
   }
 </script>

@@ -28,7 +28,7 @@ const STAGES = [
 ] as const;
 const stages = STAGES.filter(([k]) => d.stages?.[k]).map(([k, name]) => ({ name, text: d.stages![k]! }));
 
-const fmt = (x: Date) => x.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmt = (x: Date) => x.toLocaleDateString('en-GB', { ...(d.yearOnly ? {} : { month: 'short' as const }), year: 'numeric', timeZone: 'UTC' });
 const when = d.endDate ? `${fmt(d.date)} to ${fmt(d.endDate)}` : fmt(d.date);
 const cover = coverFor(entry);
 // the cover is shown up top, so the grid only needs the rest

@@ -34,4 +34,25 @@ describe('work schema', () => {
   it('rejects a malformed kicad repo', () => {
     expect(() => schema.parse({ ...valid, kicad: { repo: 'nope' } })).toThrow();
   });
+
+  it('defaults category to side-quest and videos to []', () => {
+    const out = schema.parse(valid);
+    expect(out.category).toBe('side-quest');
+    expect(out.videos).toEqual([]);
+    expect(out.yearOnly).toBe(false);
+  });
+
+  it('rejects an unknown category', () => {
+    expect(() => schema.parse({ ...valid, category: 'misc' })).toThrow();
+  });
+
+  it('accepts a hackathon entry with event, result and a YouTube id', () => {
+    const out = schema.parse({ ...valid, category: 'hackathon', event: 'TSEC Tech-a-Thon 2024', result: '1st place', videos: [{ youtube: '8mYdH9kHAQE', title: 'Demo' }] });
+    expect(out.category).toBe('hackathon');
+    expect(out.videos[0].youtube).toBe('8mYdH9kHAQE');
+  });
+
+  it('rejects a malformed YouTube id', () => {
+    expect(() => schema.parse({ ...valid, videos: [{ youtube: 'nope', title: 'x' }] })).toThrow();
+  });
 });

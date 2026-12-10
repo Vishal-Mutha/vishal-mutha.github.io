@@ -1,6 +1,7 @@
 ---
 title: Micromouse
 type: project
+category: sra
 date: 2024-07-01
 endDate: 2024-09-30
 summary: Firmware and hardware for a maze-solving Micromouse on an ESP32, with PID wall-centring.

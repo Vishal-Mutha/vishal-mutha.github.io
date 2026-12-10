@@ -1,6 +1,7 @@
 ---
 title: Eyecandy Robotics
 type: experience
+category: internship
 role: Electronics Intern (founding team)
 org: Eyecandy Robotics, Bangalore
 date: 2025-12-01

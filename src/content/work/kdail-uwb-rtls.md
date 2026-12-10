@@ -1,6 +1,7 @@
 ---
 title: UWB real-time localization
 type: experience
+category: internship
 role: Project Intern
 org: Krishna Defence and Allied Industries, IIT Gandhinagar
 date: 2025-05-01
