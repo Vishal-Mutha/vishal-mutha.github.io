@@ -1,6 +1,6 @@
 # Project pages with a breadboard wiring map
 
-Date: 2026-12-10. Status: draft for Vishal's approval.
+Date: 2026-12-10. Status: approved by Vishal on 2026-12-10.
 
 ## Intent
 Each project page should show how the build is wired, and that wiring view matters to Vishal more than anything else on the page. It shows real photos of the actual parts plugged into a drawn breadboard, joined by solid-colour jumper wires that are cut to length, lie flat, and bend down into the holes. His reference photo shows exactly this. The photos are shot at mismatched angles on purpose, because it looks quirky.
@@ -8,7 +8,7 @@ Each project page should show how the build is wired, and that wiring view matte
 This is Vishal's own showcase. Don't frame anything around hiring managers.
 
 ## Goals
-- Projects are grouped into four sections: **Hackathon builds · SRA projects · Internships · Side quests**. "Side quests" is my suggested name for personal projects and still needs his OK.
+- Projects are grouped into four sections: **Hackathon builds · SRA projects · Internships · Side quests**. "Side quests" is the approved name for personal projects.
 - Every project page runs in this order:
   1. main photos and videos;
   2. a description, with the GitHub link when there is one;
@@ -91,7 +91,7 @@ wires:
 - The existing sections ("How it went", "Photos" and "Files", the KiCad viewer) stay below the map when a project has them.
 
 ## First project: Indian note detection machine
-- **Event:** TSEC Tech-a-Thon 2024 by Electroverse, a 48-hour hardware hackathon. **Result: 1st place.** The date is 2023; the month is unknown until he gives it.
+- **Event:** TSEC Tech-a-Thon 2024 by Electroverse, a 48-hour hardware hackathon. **Result: 1st place.** Year 2024; month not known.
 - **Video:** https://www.youtube.com/shorts/8mYdH9kHAQE
 - **GitHub:** none yet, so no link until Vishal creates the repo.
 - **How it works**, from his own words:
