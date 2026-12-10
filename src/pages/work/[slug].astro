@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import KicadViewer from '../../components/KicadViewer.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
 import YoutubeLite from '../../components/YoutubeLite.astro';
-import BreadboardMap from '../../components/BreadboardMap.astro';
+import WiringDiagram from '../../components/WiringDiagram.astro';
 import { coverFor, getGallery, getWork, TYPE_LABEL, type WorkEntry } from '../../lib/work';
 
 export async function getStaticPaths() {
@@ -82,7 +82,7 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
       </p>
     )}
 
-    <BreadboardMap slug={entry.id} title={d.title} />
+    <WiringDiagram slug={entry.id} title={d.title} />
 
     {stages.length > 0 && (
       <section class="log" aria-labelledby="log-title">

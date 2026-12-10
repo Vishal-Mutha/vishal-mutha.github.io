@@ -1,0 +1,55 @@
+---
+// "How it's wired": the project's breadboard diagram, exported from Fritzing or Cirkit Designer.
+// Looks for src/assets/wiring/<slug>.<svg|png|webp|jpg>; renders nothing when there isn't one.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { wiringImage } from '../lib/wiring';
+
+interface Props { slug: string; title: string }
+const { slug, title } = Astro.props;
+const files = import.meta.glob<ImageMetadata>('/src/assets/wiring/*.{svg,png,webp,jpg,jpeg}', { eager: true, import: 'default' });
+const img = wiringImage(slug, files);
+const isSvg = img?.format === 'svg';
+// raster exports get a sharp web copy for the page; the dialog shows the original
+const shown = img && !isSvg ? (await getImage({ src: img, width: Math.min(img.width, 2400), format: 'webp' })).src : img?.src;
+const alt = `Breadboard wiring of the ${title}`;
+---
+{img && (
+  <section class="wiring" data-map aria-labelledby="map-title">
+    <div class="wiring__head">
+      <h2 id="map-title">How it's wired</h2>
+      <button type="button" class="link wiring__full" data-map-open>View full size</button>
+    </div>
+    <div class="wiring__frame">
+      <img src={shown} width={img.width} height={img.height} alt={alt} loading="lazy" decoding="async" />
+    </div>
+    <dialog class="wiring__dialog" data-map-dialog aria-label={`${alt}, full size`}>
+      <button type="button" class="btn wiring__close" data-map-close>Close</button>
+      <div class="wiring__big"><img src={img.src} width={img.width} height={img.height} alt={alt} loading="lazy" /></div>
+    </dialog>
+  </section>
+)}
+<style>
+  .wiring { margin-top: var(--s8); }
+  .wiring__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: var(--s3); }
+  .wiring__head h2 { font-size: var(--t-xl); }
+  .wiring__full { font: inherit; font-size: var(--t-sm); font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* exports come with light or transparent backgrounds, so they sit on paper */
+  .wiring__frame { background: #f4f2ed; border-radius: var(--radius-sm); padding: clamp(8px, 2vw, 24px); }
+  .wiring__frame img { display: block; width: 100%; height: auto; }
+  .wiring__dialog {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+    border: 0; background: #f4f2ed; overflow: auto;
+  }
+  .wiring__dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+  .wiring__close { position: sticky; top: 12px; left: 12px; margin: 12px; z-index: 1; }
+  .wiring__big { padding: 0 24px 24px; width: max-content; }
+  .wiring__big img { display: block; width: max(100%, 1600px); max-width: none; height: auto; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const dialog = map.querySelector<HTMLDialogElement>('[data-map-dialog]')!;
+    map.querySelector('[data-map-open]')?.addEventListener('click', () => dialog.showModal());
+    map.querySelector('[data-map-close]')?.addEventListener('click', () => dialog.close());
+  });
+</script>
