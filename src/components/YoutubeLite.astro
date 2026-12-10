@@ -1,0 +1,55 @@
+---
+// A YouTube video that loads nothing from YouTube until someone presses play.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+const posters = import.meta.glob<{ default: ImageMetadata }>('/src/assets/video-posters/*.jpg', { eager: true });
+const poster = posters[`/src/assets/video-posters/${id}.jpg`]?.default;
+---
+<figure class="yt" data-youtube={id} data-title={title}>
+  <button type="button" class="yt__play" aria-label={`Play video: ${title}`}>
+    {poster && <Image src={poster} alt="" width={480} />}
+    <span class="yt__btn" aria-hidden="true"></span>
+  </button>
+  <figcaption class="hand">{title}</figcaption>
+</figure>
+
+<style>
+  .yt { margin: 0; width: min(100%, 22rem); }
+  .yt__play, .yt :global(iframe) {
+    display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 80vh;
+    border: 0; padding: 0; border-radius: var(--radius-sm); overflow: hidden;
+    background: var(--screen); box-shadow: 0 0 0 1.5px var(--line), var(--shadow);
+  }
+  .yt__play { position: relative; cursor: pointer; }
+  .yt__play :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s var(--ease), filter 0.3s; filter: brightness(0.85); }
+  .yt__play:hover :global(img) { transform: scale(1.02); filter: brightness(1); }
+  .yt__btn {
+    position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; translate: -50% -50%;
+    border-radius: 50%; background: var(--copper); box-shadow: 0 3px 0 var(--copper-ink);
+    transition: background 0.15s, transform 0.2s var(--ease);
+  }
+  .yt__btn::after {
+    content: ''; position: absolute; left: 50%; top: 50%; translate: -35% -50%;
+    border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--paper);
+  }
+  .yt__play:hover .yt__btn { background: var(--copper-hi); transform: scale(1.06); }
+  .yt__play:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+  .yt figcaption { margin-top: 8px; font-size: 1.3rem; color: var(--ink-3); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((fig) => {
+    const btn = fig.querySelector('button');
+    btn?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${fig.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = fig.dataset.title ?? 'Video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      btn.replaceWith(frame);
+    });
+  });
+</script>

@@ -44,3 +44,37 @@ test('work page is grouped into sections, and empty sections hide when filtering
   await expect(page.getByRole('heading', { level: 2, name: 'Hackathon builds' })).toBeHidden();
   await expect(page.getByRole('heading', { level: 2, name: 'Internships' })).toBeVisible();
 });
+
+test('note detection page: video, then description, then the wiring map', async ({ page }) => {
+  await page.goto('/work/note-detection-machine/');
+  await expect(page.getByText('TSEC Tech-a-Thon 2024', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('1st place').first()).toBeVisible();
+  const play = page.getByRole('button', { name: /Play video/ });
+  const order = await page.evaluate(() => {
+    const at = (el: Element | null) => (el ? [...document.querySelectorAll('*')].indexOf(el) : -1);
+    const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent?.includes("How it's wired")) ?? null;
+    return [at(document.querySelector('[data-youtube] button')), at(document.querySelector('.prose')), at(heading)];
+  });
+  expect(order[0]).toBeGreaterThan(-1);
+  expect(order[0]).toBeLessThan(order[1]);
+  expect(order[1]).toBeLessThan(order[2]);
+  expect(await page.locator('[data-map] svg [data-wire]').count()).toBeGreaterThanOrEqual(20);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await play.click();
+  await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/8mYdH9kHAQE"]')).toHaveCount(1);
+});
+
+test('pages without a wiring file have no map', async ({ page }) => {
+  await page.goto('/work/esp32s3-foc-bldc/');
+  await expect(page.getByRole('heading', { name: "How it's wired" })).toHaveCount(0);
+});
+
+test('the map fits a phone and opens full size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/work/note-detection-machine/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'View full size' }).click();
+  await expect(page.locator('dialog[open] svg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});

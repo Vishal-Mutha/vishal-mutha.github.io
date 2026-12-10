@@ -98,7 +98,7 @@ wires:
   - The IR sensor detects a note being inserted. The geared motor then spins a rubber roller to pull it in, and stops when the same IR sensor sees the note is fully in.
   - The TCS3200 checks the note's colour against the expected range. The BH1750 checks for the shiny security strip.
   - If both checks pass, the roller keeps turning the same way and the note is accepted. Otherwise the motor reverses and the note is pushed back out to the user.
-- **Parts:** ESP32-WROOM DevKit, TCS3200 colour sensor, BH1750 light sensor, IR obstacle sensor, L298N motor driver (using its on-board 5 V regulator), yellow TT geared DC motor, 3S 18650 pack (11.1 V).
+- **Parts:** ESP32-WROOM DevKit, TCS3200 colour sensor, BH1750 light sensor, IR obstacle sensor, L298N motor driver (using its on-board 5 V regulator), yellow TT geared DC motor, 3S 18650 pack (11.1 V), DFPlayer Mini with a speaker (added by Vishal mid-build: it announces the note received, like "50 rupees received", or that it's fake).
 
 ### Wiring
 Vishal said "you figure it out for now", so this is my call and he'll correct it later.
@@ -116,9 +116,12 @@ Vishal said "you figure it out for now", so this is my call and he'll correct it
 | ESP32 GPIO35 | TCS3200 OUT (pulse frequency, input-only pin) | yellow |
 | ESP32 GPIO21 / 22 | BH1750 SDA / SCL (I²C) | blue / green |
 | ESP32 GPIO34 | IR sensor OUT | yellow |
-| ESP32 GPIO32 | L298N ENA (PWM speed) | white |
-| ESP32 GPIO33 / 13 | L298N IN1 / IN2 (direction) | purple |
-| L298N OUT1 / OUT2 | TT motor terminals | red / black |
+| ESP32 GPIO32 | L298N ENB (PWM speed) | white |
+| ESP32 GPIO33 / 13 | L298N IN3 / IN4 (direction) | purple |
+| L298N OUT3 / OUT4 | TT motor terminals | black / red |
+| L298N 5V rail | DFPlayer Mini VCC | red |
+| ESP32 GPIO17 / 16 (UART2) | DFPlayer RX / TX | green / blue |
+| DFPlayer SPK1 / SPK2 | speaker | red / black |
 
 - The pin choices avoid the ESP32 boot-strapping pins 0, 2, 5, 12 and 15, and put the inputs on pins that can only be inputs.
 - **Layout:** the ESP32 sits across the centre channel of a full-size breadboard, and the three sensors are plugged into the same board. The L298N, the battery and the motor sit off the board, and their wires run to the screw terminals.

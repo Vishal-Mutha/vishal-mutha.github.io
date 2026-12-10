@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import KicadViewer from '../../components/KicadViewer.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
+import YoutubeLite from '../../components/YoutubeLite.astro';
+import BreadboardMap from '../../components/BreadboardMap.astro';
 import { coverFor, getGallery, getWork, TYPE_LABEL, type WorkEntry } from '../../lib/work';
 
 export async function getStaticPaths() {
@@ -31,6 +33,8 @@ const stages = STAGES.filter(([k]) => d.stages?.[k]).map(([k, name]) => ({ name,
 const fmt = (x: Date) => x.toLocaleDateString('en-GB', { ...(d.yearOnly ? {} : { month: 'short' as const }), year: 'numeric', timeZone: 'UTC' });
 const when = d.endDate ? `${fmt(d.date)} to ${fmt(d.endDate)}` : fmt(d.date);
 const cover = coverFor(entry);
+// with a video and no real photo yet, skip the placeholder cover
+const showCover = d.videos.length === 0 || cover.src !== d.cover;
 // the cover is shown up top, so the grid only needs the rest
 const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover') && !(cover.render && p.contain));
 ---
@@ -45,14 +49,40 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
       <p class="entry__meta">
         <span class="entry__type">{TYPE_LABEL[d.type]}</span>
         {(d.role || d.org) && <span>{[d.role, d.org].filter(Boolean).join(', ')}</span>}
+        {d.event && <span>{d.event}</span>}
+        {d.result && <span class="entry__result">{d.result}</span>}
       </p>
       {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
     </header>
 
-    <figure class:list={['entry__cover', { 'is-render': cover.render }]}>
-      <Image src={cover.src} alt={cover.render ? `3D render of ${d.title}` : `${d.title}, cover picture`} width={1200} loading="eager" />
-      {cover.render && <figcaption class="hand">rendered straight from the KiCad file</figcaption>}
-    </figure>
+    <div class="entry__media">
+      {showCover && (
+      <figure class:list={['entry__cover', { 'is-render': cover.render }]}>
+        <Image src={cover.src} alt={cover.render ? `3D render of ${d.title}` : `${d.title}, cover picture`} width={1200} loading="eager" />
+        {cover.render && <figcaption class="hand">rendered straight from the KiCad file</figcaption>}
+      </figure>
+      )}
+      {d.videos.length > 0 && (
+        <div class="videos">{d.videos.map((v) => <YoutubeLite id={v.youtube} title={v.title} />)}</div>
+      )}
+    </div>
+
+    {photos.length > 0 && (
+      <section class="photos" aria-labelledby="photos-title">
+        <h2 id="photos-title">Photos and clips</h2>
+        <PhotoGrid items={photos} />
+      </section>
+    )}
+
+    <div class="prose"><Content /></div>
+    {(d.links?.repo || d.links?.docs) && (
+      <p class="links">
+        {d.links?.repo && <a class="btn" href={d.links.repo} target="_blank" rel="noopener">Source on GitHub</a>}
+        {d.links?.docs && <a class="btn" href={d.links.docs} target="_blank" rel="noopener">Documentation</a>}
+      </p>
+    )}
+
+    <BreadboardMap slug={entry.id} title={d.title} />
 
     {stages.length > 0 && (
       <section class="log" aria-labelledby="log-title">
@@ -72,15 +102,6 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
       </section>
     )}
 
-    <div class="prose"><Content /></div>
-
-    {photos.length > 0 && (
-      <section class="photos" aria-labelledby="photos-title">
-        <h2 id="photos-title">Photos and clips</h2>
-        <PhotoGrid items={photos} />
-      </section>
-    )}
-
     {d.kicad && (
       <section class="files" aria-labelledby="files-title">
         <h2 id="files-title">Schematic and PCB</h2>
@@ -89,12 +110,6 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
       </section>
     )}
 
-    {(d.links?.repo || d.links?.docs) && (
-      <p class="links">
-        {d.links?.repo && <a class="btn" href={d.links.repo} target="_blank" rel="noopener">Source on GitHub</a>}
-        {d.links?.docs && <a class="btn" href={d.links.docs} target="_blank" rel="noopener">Documentation</a>}
-      </p>
-    )}
   </article>
 
   <nav class="next wrap" aria-label="More work">
@@ -120,7 +135,10 @@ const photos = (await getGallery([entry])).filter((p) => !p.id.endsWith('/cover'
   .tags { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { padding: 3px 10px; border-radius: var(--pill); background: var(--paper-2); color: var(--ink-2); font-size: var(--t-xs); font-weight: 600; }
 
-  .entry__cover { margin: var(--s6) 0 0; padding: 12px; background: var(--paper-3); box-shadow: var(--shadow); border-radius: var(--radius-sm); }
+  .entry__media { margin-top: var(--s6); display: grid; gap: var(--s4); }
+  .videos { display: flex; flex-wrap: wrap; gap: var(--s4); }
+  .entry__result { font-weight: 700; color: var(--copper-hi); }
+  .entry__cover { margin: 0; padding: 12px; background: var(--paper-3); box-shadow: var(--shadow); border-radius: var(--radius-sm); }
   .entry__cover :global(img) { width: 100%; max-height: 560px; object-fit: cover; border-radius: 4px; }
   .entry__cover.is-render :global(img) { background: var(--screen); object-fit: contain; padding: 3%; }
   .entry__cover figcaption { margin-top: 8px; text-align: center; font-size: 1.35rem; }

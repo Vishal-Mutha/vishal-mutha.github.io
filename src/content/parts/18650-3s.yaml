@@ -1,9 +1,9 @@
 # 3S pack of 18650 cells (11.1 V): one cell photo, three times.
 name: "3S 18650 pack"
 photo: "18650-3s.png"
-w: 365
-h: 325
+w: 300
+h: 267
 anchor: "+"
 pins:
-  "+": [30, 270]
-  "-": [352, 15]
+  "+": [25, 222]
+  "-": [289, 12]
