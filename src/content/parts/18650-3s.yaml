@@ -1,9 +1,9 @@
-# 3S pack of 18650 cells (11.1 V): one cell photo, three times.
+# 3S 18650 pack (11.1 V) with a JST lead. Photo: Vishal.
 name: "3S 18650 pack"
 photo: "18650-3s.png"
-w: 300
-h: 267
+w: 248
+h: 250
 anchor: "+"
 pins:
-  "+": [25, 222]
-  "-": [289, 12]
+  "+": [77.7, 220]
+  "-": [73.5, 231]

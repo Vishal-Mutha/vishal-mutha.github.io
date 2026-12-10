@@ -1,9 +1,9 @@
-# Yellow TT geared DC motor.
-name: "TT gear motor"
+# Yellow TT (BO) geared DC motor. Photo: Vishal.
+name: "BO motor"
 photo: "tt-motor.png"
-w: 107
-h: 232
+w: 255
+h: 240
 anchor: "M+"
 pins:
-  "M+": [20, 7]
-  "M-": [48, 7]
+  "M+": [239, 162]
+  "M-": [226, 211]

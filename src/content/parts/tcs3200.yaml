@@ -1,15 +1,17 @@
-# TCS3200 colour sensor module. The photo shows the S0/S1/OE/GND side; the VCC/OUT/S2/S3 row is 7 holes across.
-name: "TCS3200 colour sensor"
+# TCS3200 colour sensor (GY-31), turned so both pin rows run along the breadboard, 10 holes apart. Photo: Vishal.
+name: "TCS3200"
 photo: "tcs3200.png"
-w: 167
-h: 180
-anchor: "S0"
+w: 259
+h: 246
+anchor: "VCC"
 pins:
-  "S0": [16, 62]
-  "S1": [16, 80]
-  "OE": [16, 98]
-  "GND": [16, 116]
-  "S3": [142, 62]
-  "S2": [142, 80]
-  "OUT": [142, 98]
-  "VCC": [142, 116]
+  "VCC": [100, 32]
+  "S3": [118, 32]
+  "S2": [136, 32]
+  "OUT": [154, 32]
+  "GND": [172, 32]
+  "VCC2": [100, 212]
+  "S1": [118, 212]
+  "S0": [136, 212]
+  "LED": [154, 212]
+  "GND2": [172, 212]

@@ -1,22 +1,23 @@
-# DFPlayer Mini MP3 module, two rows of 8 pins 7 holes apart. No free photo yet: placeholder.
+# DFPlayer Mini MP3 module, turned so its two pin rows run along the breadboard, 7 holes apart. Photo: Vishal.
 name: "DFPlayer Mini"
-w: 144
-h: 146
+photo: "dfplayer-mini.png"
+w: 143
+h: 145
 anchor: "VCC"
 pins:
-  "VCC": [9, 136]
-  "RX": [27, 136]
-  "TX": [45, 136]
-  "DAC_R": [63, 136]
-  "DAC_L": [81, 136]
-  "SPK1": [99, 136]
-  "GND": [117, 136]
-  "SPK2": [135, 136]
-  "BUSY": [9, 10]
-  "USB-": [27, 10]
-  "USB+": [45, 10]
-  "ADKEY2": [63, 10]
-  "ADKEY1": [81, 10]
-  "IO2": [99, 10]
-  "GND2": [117, 10]
-  "IO1": [135, 10]
+  "VCC": [7.6, 135]
+  "RX": [25.6, 135]
+  "TX": [43.6, 135]
+  "DAC_R": [61.6, 135]
+  "DAC_L": [79.6, 135]
+  "SPK1": [97.6, 135]
+  "GND": [115.6, 135]
+  "SPK2": [133.6, 135]
+  "BUSY": [7.6, 9]
+  "USB-": [25.6, 9]
+  "USB+": [43.6, 9]
+  "ADKEY2": [61.6, 9]
+  "ADKEY1": [79.6, 9]
+  "IO2": [97.6, 9]
+  "GND2": [115.6, 9]
+  "IO1": [133.6, 9]

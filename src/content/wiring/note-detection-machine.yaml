@@ -1,51 +1,52 @@
 # Indian note detection machine (TSEC Tech-a-Thon 2024).
 # Holes are bb1.<row><col>: rows tn tp (top rails), a-e, f-j, bp bn (bottom rails); columns 1-63.
-# Laid out with .superpowers/gen-note-wiring.py; fine to edit by hand.
+# Top rails carry 5 V, bottom rails 3.3 V. Laid out with .superpowers/gen-note-wiring.py; fine to edit by hand.
 boards:
   - { id: bb1, size: full, x: 0, y: 0 }
 parts:
-  - { id: esp, part: esp32-devkit, at: "bb1.i5" }
-  - { id: tcs, part: tcs3200, at: "bb1.j26", rotate: 270 }
-  - { id: bh, part: bh1750, at: "bb1.e38" }
-  - { id: ir, part: ir-sensor, at: "bb1.e49" }
-  - { id: df, part: dfplayer-mini, at: "bb1.j55" }
-  - { id: l298n, part: l298n, at: [1290, -10] }
-  - { id: motor, part: tt-motor, at: [1592, -63], rotate: 270 }
-  - { id: bat, part: 18650-3s, at: [1290, 640] }
+  - { id: esp, part: esp32-devkit, at: "bb1.j3" }
+  - { id: tcs, part: tcs3200, at: "bb1.a21" }
+  - { id: bh, part: bh1750, at: "bb1.j31" }
+  - { id: ir, part: ir-sensor, at: "bb1.j39" }
+  - { id: df, part: dfplayer-mini, at: "bb1.j49" }
+  - { id: l298n, part: l298n, at: [1290, 330] }
+  - { id: motor, part: tt-motor, at: [1625, 300], rotate: 180 }
+  - { id: bat, part: 18650-3s, at: [1560, 720] }
   - { id: spk, part: speaker, at: [1000, 560] }
 wires:
-  - { from: bat.-, to: l298n.GND, color: black, via: [[1554.7, 390.4], [1560, 390.4], [1560, 70], [1327, 70]] }
-  - { from: bat.+, to: l298n.12V, color: red, via: [[1260, 640], [1260, 690], [1600, 690], [1600, 45], [1290, 45]] }
-  - { from: l298n.5V, to: bb1.bp62, color: red, via: [[1363, 20], [1215, 20], [1215, 288]] }
-  - { from: l298n.GND, to: bb1.bn62, color: black, via: [[1327, 30], [1228, 30], [1228, 306]] }
+  - { from: esp.VIN, to: bb1.tp3, color: red }
+  - { from: esp.GND2, to: bb1.tn4, color: black }
+  - { from: esp.3V3, to: bb1.bp3, color: orange }
+  - { from: esp.GND, to: bb1.bn4, color: black }
   - { from: bb1.tn61, to: bb1.bn61, color: black }
-  - { from: bb1.j19, to: bb1.bp19, color: red }
-  - { from: bb1.j18, to: bb1.bn17, color: black, via: [[342, 306]] }
-  - { from: esp.3V3, to: bb1.tp19, color: orange }
-  - { from: tcs.VCC, to: bb1.tp29, color: orange }
-  - { from: tcs.GND, to: bb1.bn29, color: black }
-  - { from: tcs.OE, to: bb1.bn28, color: black }
-  - { from: bh.VIN, to: bb1.tp38, color: orange }
-  - { from: bh.GND, to: bb1.tn40, color: black }
-  - { from: bh.ADDR, to: bb1.tn43, color: black }
-  - { from: ir.VCC, to: bb1.tp49, color: orange }
-  - { from: ir.GND, to: bb1.tn50, color: black }
-  - { from: df.VCC, to: bb1.bp55, color: red }
-  - { from: df.GND, to: bb1.bn61, color: black, via: [[1116, 252]] }
-  - { from: esp.GPIO32, to: l298n.ENB, color: white, via: [[198, 462], [1494, 462]] }
-  - { from: esp.GPIO13, to: l298n.IN4, color: purple, via: [[324, 450], [1473, 450]] }
-  - { from: esp.GPIO33, to: l298n.IN3, color: purple, via: [[216, 438], [1455, 438]] }
-  - { from: esp.GPIO34, to: ir.OUT, color: yellow, via: [[162, 426], [936, 426]] }
-  - { from: esp.GPIO35, to: tcs.OUT, color: yellow, via: [[180, 414], [522, 414]] }
-  - { from: esp.GPIO26, to: tcs.S1, color: white, via: [[252, 402], [504, 402]] }
-  - { from: esp.GPIO27, to: tcs.S2, color: purple, via: [[270, 390], [504, 390]] }
-  - { from: esp.GPIO25, to: tcs.S0, color: white, via: [[234, 378], [486, 378]] }
-  - { from: esp.GPIO14, to: tcs.S3, color: purple, via: [[288, 366], [486, 366]] }
-  - { from: esp.GPIO16, to: df.TX, color: blue, via: [[270, -60], [1044, -60]] }
-  - { from: esp.GPIO17, to: df.RX, color: green, via: [[252, -48], [1026, -48]] }
-  - { from: esp.GPIO21, to: bh.SDA, color: blue, via: [[180, -36], [774, -36]] }
-  - { from: esp.GPIO22, to: bh.SCL, color: green, via: [[126, -24], [756, -24]] }
-  - { from: l298n.OUT3, to: motor.M-, color: black }
-  - { from: l298n.OUT4, to: motor.M+, color: red }
-  - { from: df.SPK1, to: spk.+, color: red, via: [[1098, 492], [1000, 492]] }
-  - { from: df.SPK2, to: spk.-, color: black, via: [[1134, 506], [1028, 506]] }
+  - { from: l298n.5V, to: bb1.tp62, color: red, via: [[1364, 346], [1202, 346], [1202, 36]] }
+  - { from: l298n.GND, to: bb1.bn62, color: black, via: [[1327, 356], [1134, 356]] }
+  - { from: bat.+, to: l298n.12V, color: red, via: [[1538.0, 720.0], [1538.0, 560], [1290, 560]] }
+  - { from: bat.-, to: l298n.GND, color: black, via: [[1519.8, 731.0], [1519.8, 580], [1327, 580]] }
+  - { from: tcs.VCC2, to: bb1.bp21, color: orange }
+  - { from: tcs.GND2, to: bb1.bn25, color: black }
+  - { from: tcs.S0, to: bb1.bp23, color: orange }
+  - { from: tcs.S1, to: bb1.bn22, color: black }
+  - { from: tcs.GND, to: bb1.tn25, color: black }
+  - { from: bh.VIN, to: bb1.bp31, color: orange }
+  - { from: bh.GND, to: bb1.bn32, color: black }
+  - { from: bh.ADDR, to: bb1.bn35, color: black }
+  - { from: ir.VCC, to: bb1.bp41, color: orange }
+  - { from: ir.GND, to: bb1.bn40, color: black }
+  - { from: df.GND, to: bb1.bn55, color: black }
+  - { from: esp.GPIO35, to: tcs.OUT, color: yellow, via: [[252.0, -48], [450, -48]] }
+  - { from: esp.GPIO27, to: tcs.S2, color: purple, via: [[162.0, -36], [432, -36]] }
+  - { from: esp.GPIO14, to: tcs.S3, color: purple, via: [[144.0, -24], [414, -24]] }
+  - { from: esp.GPIO18, to: l298n.ENB, color: white, via: [[216.0, 464], [1495, 464]] }
+  - { from: esp.GPIO23, to: l298n.IN4, color: purple, via: [[324.0, 452], [1477, 452]] }
+  - { from: esp.GPIO19, to: l298n.IN3, color: purple, via: [[234.0, 440], [1459, 440]] }
+  - { from: df.VCC, to: l298n.5V, color: red, via: [[900.0, 428], [1364, 428]] }
+  - { from: esp.GPIO16, to: df.TX, color: blue, via: [[162.0, 416], [936.0, 416]] }
+  - { from: esp.GPIO17, to: df.RX, color: green, via: [[180.0, 404], [918.0, 404]] }
+  - { from: esp.GPIO4, to: ir.OUT, color: yellow, via: [[144.0, 392], [720, 392]] }
+  - { from: esp.GPIO21, to: bh.SDA, color: blue, via: [[252.0, 380], [630.0, 380]] }
+  - { from: esp.GPIO22, to: bh.SCL, color: green, via: [[306.0, 368], [612.0, 368]] }
+  - { from: l298n.OUT3, to: motor.M-, color: black, via: [[1549, 228], [1549, 251]] }
+  - { from: l298n.OUT4, to: motor.M+, color: red, via: [[1537, 267], [1537, 300]] }
+  - { from: df.SPK1, to: spk.+, color: red, via: [[990.0, 520], [1000, 520]] }
+  - { from: df.SPK2, to: spk.-, color: black, via: [[1026.0, 532], [1028, 532]] }

@@ -1,13 +1,12 @@
-# BH1750 ambient light sensor breakout.
-name: "BH1750 light sensor"
+# BH1750 light sensor (GY-30), turned so the pins point down. Photo: Vishal.
+name: "BH1750"
 photo: "bh1750.png"
-w: 178
-h: 142
+w: 105
+h: 138
 anchor: "VIN"
 pins:
-  "VIN": [42, 113]
-  "3Vo": [60, 113]
-  "GND": [78, 113]
-  "SCL": [96, 113]
-  "SDA": [114, 113]
-  "ADDR": [132, 113]
+  "VIN": [16.8, 124.8]
+  "GND": [34.8, 124.8]
+  "SCL": [52.8, 124.8]
+  "SDA": [70.8, 124.8]
+  "ADDR": [88.8, 124.8]

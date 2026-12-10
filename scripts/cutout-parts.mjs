@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Cut a part photo out of a plain background, ready to sit on the breadboard map.
 //
-//   node scripts/cutout-parts.mjs <in> <out.png> [--tol 28] [--crop x,y,w,h] [--width 600] [--keep-bg] [--round r]
+//   node scripts/cutout-parts.mjs <in> <out.png> [--rotate deg] [--crop x,y,w,h] [--tol 28] [--width 600 | --size WxH]
+//                                 [--keep-bg] [--round r] [--no-trim]
 //
 // Flood-fills from every edge pixel through pixels close to the corner colour and makes them
 // transparent, softens the cut edge by one pixel, then trims. Photos that already have a
@@ -25,11 +26,14 @@ const width = Number(opt('width', 600));
 const crop = opt('crop');
 
 let img = sharp(input).rotate();
+const rotate = Number(opt('rotate', 0));
+if (rotate) img = sharp(await img.rotate(rotate).png().toBuffer());
 if (crop) {
   const [left, top, w, h] = crop.split(',').map(Number);
   img = img.extract({ left, top, width: w, height: h });
 }
-const { data, info } = await img.resize({ width, withoutEnlargement: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const size = opt('size')?.split('x').map(Number);
+const { data, info } = await img.resize(size ? { width: size[0], height: size[1], fit: 'fill' } : { width, withoutEnlargement: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
 
 if (!args.includes('--keep-bg')) {
@@ -69,6 +73,6 @@ if (round) {
   const mask = Buffer.from(`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${round}" fill="#fff"/></svg>`);
   out = sharp(await out.png().toBuffer()).composite([{ input: mask, blend: 'dest-in' }]);
 }
-await out.trim({ threshold: 1 }).png({ compressionLevel: 9 }).toFile(output);
+await (args.includes('--no-trim') ? out : out.trim({ threshold: 1 })).png({ compressionLevel: 9 }).toFile(output);
 const meta = await sharp(output).metadata();
 console.log(`${output}: ${meta.width}×${meta.height}`);

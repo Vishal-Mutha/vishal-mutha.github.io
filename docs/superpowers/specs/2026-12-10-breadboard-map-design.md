@@ -105,22 +105,21 @@ Vishal said "you figure it out for now", so this is my call and he'll correct it
 
 | From | To | Wire |
 |---|---|---|
-| 3S pack + | L298N 12V | red |
-| 3S pack − | L298N GND | black |
-| L298N 5V (regulator jumper on) | ESP32 VIN | orange |
-| L298N GND | ESP32 GND | black |
-| ESP32 3V3 | 3.3 V rail → TCS3200 VCC, BH1750 VCC, IR VCC | red |
-| ESP32 GND | GND rail → TCS3200 GND and OE, BH1750 GND and ADDR, IR GND | black |
-| ESP32 GPIO25 / 26 | TCS3200 S0 / S1 (frequency scaling) | white |
+| 3S pack + / − | L298N 12V / GND | red / black |
+| L298N 5V | top + rail (5 V) and DFPlayer VCC | red |
+| L298N GND | bottom − rail; the two − rails are tied | black |
+| top + rail / − rail | ESP32 VIN / GND | red / black |
+| ESP32 3V3 | bottom + rail (3.3 V) → TCS3200 VCC, BH1750 VCC, IR VCC | orange |
+| bottom − rail | TCS3200 GND, BH1750 GND and ADDR, IR GND, DFPlayer GND | black |
+| 3.3 V / GND | TCS3200 S0 / S1 (fixed 20 % frequency scaling) | orange / black |
 | ESP32 GPIO27 / 14 | TCS3200 S2 / S3 (colour filter select) | purple |
-| ESP32 GPIO35 | TCS3200 OUT (pulse frequency, input-only pin) | yellow |
-| ESP32 GPIO21 / 22 | BH1750 SDA / SCL (I²C) | blue / green |
-| ESP32 GPIO34 | IR sensor OUT | yellow |
-| ESP32 GPIO32 | L298N ENB (PWM speed) | white |
-| ESP32 GPIO33 / 13 | L298N IN3 / IN4 (direction) | purple |
-| L298N OUT3 / OUT4 | TT motor terminals | black / red |
-| L298N 5V rail | DFPlayer Mini VCC | red |
-| ESP32 GPIO17 / 16 (UART2) | DFPlayer RX / TX | green / blue |
+| ESP32 GPIO35 | TCS3200 OUT (input-only pin) | yellow |
+| ESP32 GPIO21 / 22 | BH1750 SDA / SCL | blue / green |
+| ESP32 GPIO4 | IR sensor OUT | yellow |
+| ESP32 GPIO18 | L298N ENB (PWM speed) | white |
+| ESP32 GPIO19 / 23 | L298N IN3 / IN4 (direction) | purple |
+| L298N OUT3 / OUT4 | BO motor | black / red |
+| ESP32 GPIO16 / 17 (UART2) | DFPlayer TX / RX | blue / green |
 | DFPlayer SPK1 / SPK2 | speaker | red / black |
 
 - The pin choices avoid the ESP32 boot-strapping pins 0, 2, 5, 12 and 15, and put the inputs on pins that can only be inputs.
